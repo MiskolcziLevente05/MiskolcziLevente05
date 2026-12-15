@@ -19,7 +19,7 @@ const CONFIG = {
       "institution": "Ceglédi SZC Közgazdasági és Informatikai Technikum",
       "degree": "Szoftverfejlesztő és -tesztelő",
       "year": "2021 - 2026",
-      "description": "C# Application (WPF, NUnit)\nBackend (Node.js, Sequileze, jest, supertest)\nFrontend (React Framework, Shadcn, zod, Axios)\nHTML, CSS, Javascript\nDatabase (MySql)\nPython"
+      "description": "C# Application (WPF, NUnit)\nBackend (Node.js, Sequelize, jest, supertest)\nFrontend (React Framework, Shadcn, zod, Axios)\nHTML, CSS, Javascript\nDatabase (MySQL)\nPython"
     }
   ],
   "skills": [
@@ -70,3 +70,35 @@ const CONFIG = {
     },
   ]
 };
+
+CONFIG.socialLinks.github = 'https://github.com/MiskolcziLevente05'
+CONFIG.huTitle = 'Szoftverfejlesztő és -tesztelő technikus'
+CONFIG.en = {
+  bio: 'I enjoy building software with modern tools and learning new techniques along the way.',
+  location: 'Budapest, Hungary',
+  education: [
+    ['John von Neumann University','BSc in Computer Science Engineering','Software Technology specialization · Part-time'],
+    ['Cegléd Vocational Training Centre – Technical School of Economics and IT','Software Development and Testing', CONFIG.education[1].description]
+  ]
+}
+Object.assign(CONFIG.repos[0], {
+  tags: ['Leaflet','OSRM','Socket.IO'],
+  en: 'A web-based GPS navigation prototype',
+  details: ['Háromfős vizsgacsapatunkban olyan prototípust készítettünk, amely alternatív útvonalakat javasol, és a barátok helyzetét is megmutatja a térképen. Oktatási célra készült.',
+  'Our team of three built this prototype for our final exam. It suggests alternative routes and shows friends on the map in real time. Designed for educational use.']
+})
+Object.assign(CONFIG.repos[1], {
+  tags: ['Angular','NestJS'],
+  en: 'A manager for 3D assets',
+  description: '3D modellek és erőforrások kezelése',
+  details: ['A projektben az Angular felület és a NestJS szerver külön modulban kapott helyet. Mindkét oldalon TypeScriptet használok.',
+  'The project separates the Angular interface from the NestJS server. Both parts use TypeScript.']
+})
+Object.assign(CONFIG.repos[2], {
+  tags: ['Selenium','Discord'],
+  en: CONFIG.repos[2].description,
+  description: 'Automatikus, valós idejű árfigyelő a Vintedhez',
+  details: ['A szkript a megadott keresések találatait helyi adatbázissal veti össze, így csak új hirdetésről küld értesítést Discordon.',
+  'The script checks saved searches against a local database so that only new listings trigger Discord alerts.']
+})
+
