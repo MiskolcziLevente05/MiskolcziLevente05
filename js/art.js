@@ -20,7 +20,7 @@ function rotate(x,y,z,a,b){
  const u=x*cos(a)+z*sin(a),v=z*cos(a)-x*sin(a)
  return [u,y*cos(b)-v*sin(b),v*cos(b)+y*sin(b)]
 }
-let opening=!reduce.matches&&!location.hash
+let opening=!location.hash||location.hash==='#home'
 function finishIntro(){
  opening=false
  root.classList.remove('opening')
@@ -59,8 +59,10 @@ function paint(now){
  ctx.clearRect(0,0,w,h)
  if(start===null)start=now
  const still=reduce.matches
- const t=opening?(now-start)/1000:still?4:Math.max(3,(now-start)/1000)
- if(opening&&t>=2.95)finishIntro()
+ const elapsed=(now-start)/1000
+ if(opening&&elapsed>=(still?1.15:2.95))finishIntro()
+ const t=opening?(still?1.8:elapsed):still?4:Math.max(3,elapsed)
+ scene.style.opacity=opening&&still?String(Math.min(1,elapsed/.22,(1.15-elapsed)/.22)):'1'
  const arrival=opening?ease(clamp((t-2.18)/.77)):1
  const split=arrival
  const small=w<=950
@@ -106,8 +108,8 @@ function paint(now){
    const baseY=(Math.floor(slot/cols)+.5+.2*sin(q.a))/rows
    const drift=still?0:1
    const depthFactor=.25+.75*level
-   const homeX=baseX*w+drift*(sin(t*.38+q.a)*w*.012+px*depthFactor*Math.min(106,w*.11))
-   const homeY=72+baseY*(h-76)+drift*(cos(t*.32+q.a+scrollY*.002)*h*.018+py*depthFactor*Math.min(82,h*.11))
+   const homeX=baseX*w+drift*(sin(t*.38+q.a)*w*.012+px*depthFactor*Math.min(106,w*.11))+(still?px*depthFactor*32:0)
+   const homeY=72+baseY*(h-76)+drift*(cos(t*.32+q.a+scrollY*.002)*h*.018+py*depthFactor*Math.min(82,h*.11))+(still?py*depthFactor*26:0)
    // Measure from the resting position so the spring never feeds back into the force.
    const dx=homeX-(mx+.5)*w,dy=homeY-(my+.5)*h
    const distance=Math.hypot(dx,dy)
@@ -116,8 +118,13 @@ function paint(now){
    const force=proximity*radius*(.21+.19*level)/Math.max(14,distance)
    const o=offsets[k]
    if(still||opening) o.x=o.y=o.vx=o.vy=0
-   const steps=Math.max(1,Math.ceil(dt*120)),step=dt/steps
-   for(let j=0;j<steps;j++){
+   if(still&&hovering&&!opening){
+     const push=16*ease(clamp(1-distance/radius))/Math.max(25,distance)
+     o.x=dx*push
+     o.y=dy*push
+   }
+   const steps=still?1:Math.max(1,Math.ceil(dt*120)),step=dt/steps
+   for(let j=0;!still&&j<steps;j++){
      o.vx+=((dx*force-o.x)*245-18*o.vx)*step
      o.vy+=((dy*force-o.y)*245-18*o.vy)*step
      o.x+=o.vx*step
@@ -192,7 +199,7 @@ function paint(now){
  else if(!reduce.matches){clearTimeout(idleTimer);idleTimer=setTimeout(draw,32)}
 }
 addEventListener('pointermove',e=>{
- if(reduce.matches||e.pointerType==='touch')return
+ if(e.pointerType==='touch')return
  hovering=true
  mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5
  wake()
