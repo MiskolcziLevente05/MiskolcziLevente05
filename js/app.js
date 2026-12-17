@@ -15,6 +15,12 @@ let en = preference('language') === 'en'
 root.dataset.theme = preference('theme') || 'dark'
 const t = (hu,english) => en ? english : hu
 const paths = {
+  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
+  folder:'M2 6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',
+  code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  cap:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8',
+  sliders:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   mail:'M2 5h20v14H2zM2 6l10 7L22 6',
   copy:'M9 9h12v12H9zM5 15H3V3h12v2',
@@ -26,7 +32,7 @@ const paths = {
   linkedin:'M2 2h20v20H2zM7 10v7m0-11v.5M11 17v-7m0 3c0-4 6-4 6 0v4'
 }
 const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}"/></svg>`
-const ids = ['home','skills','education','projects','contact']
+const ids = ['home','projects','skills','education','contact']
 // Local SVGs from Simple Icons (https://simpleicons.org)
 const logos = {'HTML / CSS':'html5','Node.js':'nodedotjs'}
 const logo = name => logos[name] || name.toLowerCase()
@@ -48,19 +54,25 @@ function transition(change){
 function render(){
   root.lang = t('hu','en')
   document.title = c.name+' · '+t('Portfólió','Portfolio')
-  const labels = t(['Kezdőlap','Készségek','Tanulmányok','Projektek','Kapcsolat'],['Home','Skills','Education','Projects','Contact'])
-  $('header').innerHTML = `<div class="wrap bar">
-    <a href="#home"><img src="favicon.svg" width="46" height="36" alt="ML"></a>
-    <nav id="links">${ids.map((x,i)=>`<a href="#${x}">${labels[i]}</a>`).join('')}</nav>
-    <div class="controls"><button id="lang">${t('EN','HU')}</button>
-    <button id="theme" aria-label="${t('Témaváltás','Toggle theme')}">${icon('sun')}</button>
-    <button id="menu" aria-label="${t('Menü','Menu')}" aria-controls="links" aria-expanded="false">${icon('menu')}</button></div></div>`
+  const labels = t(['Kezdőlap','Projektek','Készségek','Tanulmányok','Kapcsolat'],['Home','Projects','Skills','Education','Contact'])
+  const glyphs=['home','folder','code','cap','mail']
+  $('header').innerHTML = `<nav id="links" aria-label="${t('Navigáció','Navigation')}">
+    ${ids.map((x,i)=>`<a href="#${x}" aria-label="${labels[i]}" title="${labels[i]}">${icon(glyphs[i])}<span>${labels[i]}</span></a>`).join('')}
+    <i aria-hidden="true"></i>
+  </nav>
+  <div class="tools">
+    <button id="menu" aria-label="${t('Beállítások','Settings')}" aria-controls="prefs" aria-expanded="false">${icon('sliders')}</button>
+    <div id="prefs" hidden>
+      <button id="lang">${icon('globe')} ${t('English','Magyar')}</button>
+      <button id="theme">${icon('sun')} ${t('Témaváltás','Toggle theme')}</button>
+    </div>
+  </div>`
   const heading = i => `<h2><small>0${i} /</small> ${labels[i]}</h2>`
   const socials = `<div class="social"><a href="${c.socialLinks.github}">${githubIcon()} GitHub</a>
     <a href="${c.socialLinks.linkedin}">${icon('linkedin')} LinkedIn</a></div>`
   const [first,last] = c.name.split(' ')
   $('main').innerHTML = `<section id="home"><div class="wrap hero">
-    <canvas aria-hidden="true"></canvas>
+    <div class="space"></div>
     <div class="intro">
     <div class="location">${icon('pin')} ${t(c.location,c.en.location)}</div>
     <h1>${first} <span>${last}<b>.</b></span></h1>
@@ -69,15 +81,16 @@ function render(){
     <div class="actions"><a href="mailto:${c.email}">${icon('mail')} ${t('Írj nekem','Email me')}</a>
     <button id="cv">${icon('file')} ${t('Önéletrajz','Print CV')}</button></div>
     ${socials}</div>
-    <a href="#skills" class="scroll">${icon('down')} ${t('Görgetés','Scroll')}</a></div></section>
+    <a href="#projects" class="scroll">${icon('down')} ${t('Görgetés','Scroll')}</a></div></section>
     <div class="wrap">
-    <section id="skills">${heading(1)}${c.skills.map((s,i)=>`<div class="group"><h3>${en&&i===2?'DevOps & Other':s.category}</h3>
+    <section id="projects">${heading(1)}${c.repos.map(project).join('')}</section>
+    <section id="skills">${heading(2)}${c.skills.map((s,i)=>`<div class="group"><h3>${en&&i===2?'DevOps & Other':s.category}</h3>
     <div class="items">${s.items.map(x=>`<span><img src="icons/${logo(x.name)}.svg" alt="" width="24" height="24">${x.name}</span>`).join('')}</div></div>`).join('')}</section>
-    <section id="education">${heading(2)}${c.education.map((e,i)=>{
+    <section id="education">${heading(3)}${c.education.map((e,i)=>{
       const [school,degree,desc]=en?c.en.education[i]:[e.institution,e.degree,e.description]
       return `<div class="study"><small>${e.year.replace('-','–')}</small><div><h3>${degree}</h3>${school}<p>${desc}</p></div></div>`
     }).join('')}</section>
-    <section id="projects">${heading(3)}${c.repos.map(project).join('')}</section>
+
     <section id="contact">${heading(4)}<a href="mailto:${c.email}">${c.email}</a>
     <button id="copy" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')}</button>
     <output></output>${socials}</section></div>`
@@ -90,7 +103,7 @@ function render(){
     en=!en
     preference('language',t('hu','en'))
     render()
-    $('#lang').focus({preventScroll:true})
+    $('#menu').focus({preventScroll:true})
   })
   $('#copy').onclick=async()=>{
     try {
@@ -99,14 +112,16 @@ function render(){
     } catch { window.prompt(t('Másolás','Copy'),c.email) }
   }
   const menu=$('#menu')
+  const prefs=$('#prefs')
   const toggle=open=>{
-    $('nav').classList.toggle('open',open)
+    prefs.hidden=!open
     menu.setAttribute('aria-expanded',open)
   }
-  menu.onclick=()=>toggle(!$('nav').classList.contains('open'))
-  $('nav').onclick=()=>toggle(false)
+  menu.onclick=()=>toggle(prefs.hidden)
+  document.onpointerdown=e=>{if(!e.target.closest('.tools'))toggle(false)}
+  document.onfocusin=e=>{if(!e.target.closest('.tools'))toggle(false)}
   document.onkeydown=e=>{
-    if(e.key==='Escape' && $('nav').classList.contains('open')){toggle(false);menu.focus()}
+    if(e.key==='Escape'&&!prefs.hidden){toggle(false);menu.focus()}
   }
   observer.disconnect()
   document.querySelectorAll('.study,article,.group,h2').forEach(el=>observer.observe(el))
@@ -116,8 +131,15 @@ function render(){
 function active(){
   const current=innerHeight+scrollY>=root.scrollHeight-2?'contact':
     ids.filter(id=>$('#'+id).getBoundingClientRect().top<=innerHeight*.35).pop()||'home'
-  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+current?'location':'false'))
+  const links=$('#links')
+  const selected=links.querySelector('a[href="#'+current+'"]')
+  if(selected.getAttribute('aria-current')!=='location'){
+    links.querySelector('[aria-current]')?.removeAttribute('aria-current')
+    selected.setAttribute('aria-current','location')
+  }
+  links.style.setProperty('--pos',selected.offsetLeft+selected.offsetWidth/2+'px')
 }
+addEventListener('resize',active)
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(e.isIntersecting){
     e.target.classList.add('visible')
@@ -126,4 +148,5 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
 }))
 render()
 addEventListener('scroll',active,{passive:true})
+
 
