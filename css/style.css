@@ -236,17 +236,19 @@ h1{animation-delay:.06s!important}
  #links a[aria-current]{background:var(--wash);color:var(--ink)}
  #links a[aria-current] svg{color:var(--accent)}
  #links i{position:absolute;left:0;bottom:1px;width:23px;height:3px;border-radius:6px;background:var(--accent);box-shadow:0 -3px 13px var(--accent);transform:translateX(calc(var(--pos) - 50%));transition:transform .42s cubic-bezier(.22,.85,.25,1)}
- .tools{right:clamp(16px,3vw,48px);top:calc(18px + env(safe-area-inset-top))}
- #menu{display:flex;border-radius:50%;width:46px;height:46px}
+ .tools{right:clamp(16px,3vw,48px);bottom:calc(24px + env(safe-area-inset-bottom))}
+ #menu{display:flex;border-radius:50%;width:56px;height:56px}
  #menu[aria-expanded=true]{color:var(--accent)}
- #prefs{position:absolute;top:56px;right:0;border-radius:18px;padding:6px;min-width:175px}
- #prefs button{display:flex;justify-content:flex-start;padding:0 14px;width:100%;border-radius:11px;font-size:15px;font-weight:500;color:var(--ink)}
- #prefs button:hover{background:var(--wash);transform:none}
+ #prefs{position:absolute;bottom:calc(100% + 10px);right:0;border-radius:18px;padding:6px;width:190px}
+ #prefs:not([hidden]){display:grid;gap:4px}
+ #prefs button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--wash);height:46px;justify-content:flex-start;padding:0 14px;width:100%;border-radius:11px;font-size:15px;font-weight:500;color:var(--ink)}
+ #prefs button:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent);transform:none}
  #prefs svg{color:var(--accent)}
  .hero{min-height:100svh;padding:78px 0 112px}
  #contact{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
- @media(max-width:760px){
-  #links{bottom:calc(14px + env(safe-area-inset-bottom));width:min(92vw,355px)}
+ @media(max-width:900px){
+  .tools{right:12px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  #links{bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100vw - 88px),355px);left:calc(50% - clamp(0px,254px - 50vw,32px))}
   #links a{flex:1;padding:0;min-width:0}
   #links a span{display:none}
   #links svg{width:21px;height:21px}
@@ -257,3 +259,4 @@ h1{animation-delay:.06s!important}
  .arrived .tools,#prefs:not([hidden]){animation:enter .3s ease-out backwards}
  @keyframes dock-in{from{opacity:0;transform:translateY(90px) scale(.93)}}
 }
+
