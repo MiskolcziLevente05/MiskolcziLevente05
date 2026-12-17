@@ -22,6 +22,7 @@ function rotate(x,y,z,a,b){
 }
 let opening=!location.hash||location.hash==='#home'
 function finishIntro(){
+ finishTime=performance.now()
  opening=false
  root.classList.remove('opening')
  root.classList.add('arrived')
@@ -45,6 +46,7 @@ function release(){
  mx=my=0
  wake()
 }
+let finishTime=null,introTime=0,previousFrame=null
 let start=null,raf=0,px=0,py=0,mx=0,my=0
 function draw(){
  if(!raf&&!document.hidden)raf=requestAnimationFrame(paint)
@@ -59,10 +61,14 @@ function paint(now){
  ctx.clearRect(0,0,w,h)
  if(start===null)start=now
  const still=reduce.matches
- const elapsed=(now-start)/1000
- if(opening&&elapsed>=(still?1.15:2.95))finishIntro()
- const t=opening?(still?1.8:elapsed):still?4:Math.max(3,elapsed)
- scene.style.opacity=opening&&still?String(Math.min(1,elapsed/.22,(1.15-elapsed)/.22)):'1'
+
+ if(opening){
+   // Pause on hidden tabs and limit jumps after a slow frame.
+   if(previousFrame!==null)introTime+=Math.min(.065,(now-previousFrame)/1000)
+   previousFrame=now
+   if(introTime>=2.95)finishIntro()
+ }
+ const t=opening?introTime:still?2.95:2.95+(now-(finishTime??now))/1000
  const arrival=opening?ease(clamp((t-2.18)/.77)):1
  const split=arrival
  const small=w<=950
@@ -79,7 +85,7 @@ function paint(now){
  glow.addColorStop(1,'#674bff00')
  ctx.globalAlpha=1-split
  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
- if(opening){
+ if(opening&&!still){
    ctx.save()
    ctx.globalAlpha=.78*(1-arrival)
    for(let i=1;i<=180;i++){
@@ -98,7 +104,7 @@ function paint(now){
  }
  const sprites=[]
  for(const [k,q] of blocks.entries()){
-   const scatter=1-ease(clamp((t-q.d*.7)/1.24))
+   const scatter=(still?.44:1)*(1-ease(clamp((t-q.d*.7)/1.24)))
    const a=q.a+scatter*.9
    const [x,y,z]=rotate(q.x+scatter*q.r*cos(a),q.y+scatter*q.r*sin(a),scatter*8*sin(a*3),yaw,pitch)
    const cols=small?5:6,rows=30/cols
@@ -136,7 +142,7 @@ function paint(now){
    const slide=clamp(split+sin(q.a)*split*(1-split)*.65)
    const X=(cx+x*unit*f)*(1-slide)+targetX*slide
    const Y=(cy+(y+.13*sin(t*1.6))*unit*f)*(1-slide)+targetY*slide
-   const turn=scatter*(2.3+sin(q.a))+slide*(sin(q.a)*.36+3.2*(1-slide))
+   const turn=scatter*(2.3+sin(q.a))+slide*(sin(q.a)*.36+(still?.45:3.2)*(1-slide))
    const shine=opening?Math.exp(-((q.x-(t-1.86)*25)**2)/3):Math.pow(Math.max(0,cos(q.x*.34+q.y*.18-t*1.9+px*3)),12)
    sprites.push({X,Y,z,size:size*f,turn,shine,offset:o,phase:q.a,path:symbols[(k*13+7)%symbols.length]})
  }
@@ -207,7 +213,7 @@ addEventListener('pointermove',e=>{
 document.documentElement.addEventListener('pointerleave',release)
 addEventListener('blur',release)
 for(const event of ['resize','scroll','pageshow'])addEventListener(event,draw,{passive:true})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw()}})
+document.addEventListener('visibilitychange',()=>{previousFrame=null;if(!document.hidden){draw()}})
 reduce.onchange=()=>{if(reduce.matches)finishIntro();release()}
 addEventListener('keydown',e=>{if(opening&&e.key==='Escape'){finishIntro();draw()}})
 if(opening)beginIntro()
