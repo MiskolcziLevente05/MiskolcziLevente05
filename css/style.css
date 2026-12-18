@@ -448,14 +448,14 @@ h1{animation-delay:.06s!important}
  }
 }
 #skills:has(.knowledge) h2{text-align:center}
-.skill-tree.knowledge{width:100%;max-width:none;padding:0;container-type:inline-size;height:clamp(530px,44vw,650px);background:radial-gradient(ellipse at 50% 80%,var(--wash),transparent 58%)}
+.skill-tree.knowledge{width:100%;max-width:none;padding:0;container-type:inline-size;height:clamp(530px,44vw,650px)}
 .knowledge .branches,.knowledge .branch,.knowledge ul{display:contents}
 .knowledge .wires{stroke:var(--wire);stroke-linecap:round;filter:drop-shadow(0 0 5px var(--wash))}
 .knowledge .spark{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 96}
 @media(prefers-reduced-motion:no-preference){.knowledge .spark{animation:flow-up 4s linear infinite}}
 @keyframes flow-up{to{stroke-dashoffset:-100}}
 .knowledge .seed,.knowledge .branch-head,.knowledge .branch li,.knowledge .branch li:last-child:nth-child(odd){position:absolute;margin:0}
-.knowledge .seed{bottom:22px;left:50%;translate:-50% 0;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#af99ff,#5142bd 75%);box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--wire),0 0 34px #9175ff88;color:#fff;font-size:23px;font-weight:700;letter-spacing:-.06em}
+.knowledge .seed{bottom:22px;left:50%;translate:-50% 0;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#af99ff,#5142bd 75%);box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--wire);color:#fff;font-size:23px;font-weight:700;letter-spacing:-.06em}
 .knowledge .branch-head{height:60px;padding:0 16px 0 9px;max-width:29%;gap:5px}
 #skills .knowledge .branch-head h3{font-size:clamp(15px,1.4vw,20px)}
 #skills .knowledge .branch-head .project-art{width:43px}
