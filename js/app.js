@@ -262,7 +262,7 @@ function render(){
     <a href="${c.socialLinks.linkedin}">${icon('linkedin')} LinkedIn</a></div>`
   const [first,last] = c.name.split(' ')
   $('main').innerHTML = `<section id="home"><div class="wrap hero">
-    <div class="portrait"><div class="frame"><img src="${root.dataset.theme === 'dark' ? 'portrait-dark.jpg' : c.avatar}" alt="${c.name}" fetchpriority="high"></div></div>
+    <div class="portrait"><div class="frame"><div class="photo-crop"><img src="${root.dataset.theme === 'dark' ? 'portrait-dark.jpg' : c.avatar}" alt="${c.name}" fetchpriority="high"></div></div></div>
     <div class="intro">
     <div class="location">${icon('pin')} ${t(c.location,c.en.location)}</div>
     <h1>${first} <span>${last}<b>.</b></span></h1>
