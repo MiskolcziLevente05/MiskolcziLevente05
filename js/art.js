@@ -41,6 +41,22 @@ function wake(){
  activeUntil=performance.now()+950
  draw()
 }
+function moveSectionIcons(x,y,still){
+ const icons=document.querySelectorAll('article .project-art,.study .project-art,.group .project-art,#contact .project-art')
+ const boxes=Array.from(icons,icon=>icon.getBoundingClientRect())
+ icons.forEach((icon,i)=>{
+   const r=boxes[i]
+   if(!r.width||r.bottom<0||r.top>innerHeight)return
+   const dx=r.left+r.width/2-(x+.5)*innerWidth
+   const dy=r.top+r.height/2-(y+.5)*innerHeight
+   const distance=Math.hypot(dx,dy)
+   const radius=Math.min(208,innerWidth*.32,innerHeight*.3)
+   const force=hovering&&!still?ease(clamp(1-distance/radius))*r.width*.13/Math.max(28,distance):0
+   const tx=x*Math.min(40,r.width*.28)+dx*force
+   const ty=y*Math.min(32,r.width*.22)+dy*force
+   icon.querySelector('svg').style.transform=`translate3d(${tx}px,${ty}px,0) rotateY(${-18+48*x+dx*force*.6}deg) rotateX(${10-38*y-dy*force*.6}deg) rotateZ(${5+x*8}deg)`
+ })
+}
 function release(){
  hovering=false
  mx=my=0
@@ -78,6 +94,7 @@ function paint(now){
  lastFrame=now
  const follow=still?1:1-Math.exp(-11*dt)
  px+=(mx-px)*follow;py+=(my-py)*follow
+ if(!opening)moveSectionIcons(px,py,still)
  const yaw=-.19+.34*px+.08*sin(t*.85),pitch=.26-.24*py+.045*cos(t)
  const light=root.dataset.theme==='light'
  const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,unit*9)
@@ -220,3 +237,12 @@ if(opening)beginIntro()
 else {finishIntro();draw()}
 
 
+
+function positionPortrait(x,y){
+ $('.frame').style.transform='rotateY('+(-13+x*17)+'deg) rotateX('+(4-y*13)+'deg) rotateZ(2deg)'
+}
+addEventListener('pointermove',event=>{
+ if(event.pointerType==='mouse'&&!opening)
+   positionPortrait(event.clientX/innerWidth-.5,event.clientY/innerHeight-.5)
+})
+document.documentElement.addEventListener('pointerleave',()=>positionPortrait(0,0))

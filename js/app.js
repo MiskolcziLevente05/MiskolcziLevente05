@@ -19,7 +19,7 @@ const paths = {
   folder:'M2 6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20',
   code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
   cap:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v8',
-  sliders:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   mail:'M2 5h20v14H2zM2 6l10 7L22 6',
@@ -36,12 +36,39 @@ const ids = ['home','projects','skills','education','contact']
 // Local SVGs from Simple Icons (https://simpleicons.org)
 const logos = {'HTML / CSS':'html5','Node.js':'nodedotjs'}
 const logo = name => logos[name] || name.toLowerCase()
+function sectionArt(i){
+  const shapes=[
+    '<path fill-rule="evenodd" d="M60 106C52 94 24 65 24 43a36 36 0 1 1 72 0c0 22-28 51-36 63ZM60 27a16 16 0 1 0 0 32 16 16 0 1 0 0-32Z"/>',
+    '<path d="M60 7 106 31 60 56 14 31Z"/><path fill="#8270ed" d="M13 38 57 62V111L13 85Z"/><path fill="#5342b7" d="M63 62 107 38V85L63 111Z"/>',
+    '<path fill-rule="evenodd" d="M17 51V18Q17 11 24 11H57Q62 11 66 15L107 56Q114 63 107 70L70 107Q63 114 56 107L20 62Q17 58 17 51ZM38 24a8 8 0 1 0 0 16 8 8 0 1 0 0-16Z"/>'
+  ]
+  shapes.frontend = '<rect x="7" y="17" width="106" height="84" rx="13"/><path fill="#292054" d="M15 42H105V87Q105 93 99 93H21Q15 93 15 87Z"/><g fill="#4a378f" stroke="none"><circle cx="23" cy="30" r="4"/><circle cx="35" cy="30" r="4"/><circle cx="47" cy="30" r="4"/></g><path d="M44 56 31 68 44 79M76 56 89 68 76 79M65 52 55 83" fill="none" stroke="#d7ccff" stroke-width="6" stroke-linecap="round"/>'
+  shapes.backend = [9,45,81].map(y=>`<g transform="translate(0 ${y})"><rect x="10" width="100" height="29" rx="8"/><circle cx="26" cy="14" r="5" fill="#362871"/><path d="M62 14H94" stroke="#46389b" stroke-width="6" stroke-linecap="round"/></g>`).join('')
+  shapes.database='<path d="M13 29V91C13 118 107 118 107 91V29Z"/><ellipse cx="60" cy="29" rx="47" ry="19"/><path d="M14 53C14 79 106 79 106 53M14 76C14 102 106 102 106 76" fill="none" stroke="#483596" stroke-width="6"/>'
+  shapes.testing='<path d="M60 7 105 24V52Q105 90 60 113Q15 90 15 52V24Z"/><path d="M35 55 54 74 87 38" stroke="#392c82" stroke-width="10" fill="none"/>'
+  shapes.desktop='<rect x="5" y="12" width="110" height="77" rx="10"/><rect x="14" y="20" width="92" height="56" rx="4" fill="#45368e"/><path d="M52 88H68V101H89V108H31V101H52Z"/>'
+  shapes.webtools='<path d="M6 76 60 48 114 76 60 105Z" fill="#5a49c0"/><path d="M6 57 60 29 114 57 60 86Z" fill="#8771ec"/><path d="M6 38 60 10 114 38 60 67Z"/>'
+  shapes.mail = '<rect x="5" y="21" width="110" height="78" rx="12"/><path d="M9 94 52 54Q60 47 68 54L111 94Q109 99 102 99H18Q11 99 9 94Z" fill="#8973ed"/><path d="M6 33 51 71Q60 78 69 71L114 33" fill="#453397" stroke="none"/><path d="M6 30Q8 21 18 21H102Q112 21 114 30L68 65Q60 71 52 65Z"/>'
+  shapes.cap = '<path fill="#7964dc" d="M25 51H95V83Q61 108 25 83Z"/><path d="M107 48V79" stroke="#9582eb" stroke-width="5"/><path d="M101 90 107 72 113 90Z"/><path d="M3 42 60 14 117 42 60 70Z"/><path d="M60 42 107 48" stroke="#5742aa" stroke-width="3"/><ellipse cx="60" cy="41" rx="6" ry="4"/>'
+  shapes.book = '<path fill="#6451cb" d="M5 26H115V99Q86 91 60 106Q34 91 5 99Z"/><path d="M11 18Q38 14 59 29V97Q38 82 11 89Z"/><path d="M109 18Q82 14 61 29V97Q82 82 109 89Z"/><path d="M22 39Q34 38 47 44M22 53Q34 52 47 58M22 67Q34 66 43 70M82 42 72 55 82 66M91 42 101 55 91 66" fill="none" stroke="#463690" stroke-width="4" stroke-linecap="round"/>'
+  shapes.devops = '<rect x="7" y="16" width="106" height="88" rx="16"/><rect x="15" y="24" width="90" height="72" rx="10" fill="#292054"/><path d="M32 44 50 60 32 76M59 76H86" stroke="#d7ccff" stroke-width="8" fill="none" stroke-linecap="round"/>'
+  return `<div class="project-art" aria-hidden="true"><svg viewBox="-4 -4 136 136">
+    <defs><linearGradient id="face${i}" x2=".7" y2="1"><stop stop-color="#f2efff"/><stop offset=".45" stop-color="#aa9aff"/><stop offset="1" stop-color="#6350dc"/></linearGradient>
+    <g id="shape${i}">${shapes[i]||shapes[1]}</g></defs>
+    ${[9,7,5,3,1].map(n=>`<use href="#shape${i}" transform="translate(${n*.78} ${n})" fill="#48349e" stroke="#382884" stroke-width="2"/>`).join('')}
+    <use href="#shape${i}" fill="url(#face${i})" stroke="#dfd9ff" stroke-width="1.5"/>
+    ${i===2?'<path d="M42 61h14V50h14V38m-9 0h9v9" transform="translate(9 15)" stroke="#342483" stroke-width="5"/>':''}
+    </svg></div>`
+}
 function project(p,i){
-  return `<article><small>0${i+1}</small><div><h3>${p.name}</h3>
+  return `<article>${sectionArt(i)}<div><h3>${p.name}</h3>
     <p>${t(p.description,p.en)}</p>
+    <details><summary>${t("Részletek","Details")}</summary>
+      <p class="project-note">${p.details[+en]}</p>
+    </details>
     <div class="tags">${[p.language,...p.tags].map(x=>`<span>${x}</span>`).join('')}</div>
-    <details><summary>${t('Részletek','Details')}</summary><p>${p.details[+en]}</p></details></div>
-    <a href="${p.url}">GitHub ${icon('arrow')}</a></article>`
+    <div class="project-actions">
+    <a href="${p.url}">GitHub ${icon('arrow')}</a></div></div></article>`
 }
 function transition(change){
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -51,6 +78,172 @@ function transition(change){
   document.startViewTransition(change)
 }
 
+const knowledgeMode=!new URLSearchParams(location.search).has('tree')
+function drawKnowledge(tree,box){
+  const narrow=innerWidth<850
+  const w=box.width,h=box.height
+  const base=narrow?22:w/2
+  const rootY=h-54
+  let paths=''
+  function line(x,y,u,v,size,delay){
+    const mid=y+(v-y)*.57
+    const d=`M${x} ${y} C${x} ${mid} ${u} ${mid} ${u} ${v}`
+    paths+=`<path d="${d}" stroke-width="${size}"/><path class="spark" d="${d}" style="animation-delay:-${delay}s" pathLength="100"/>`
+  }
+  tree.querySelectorAll('.branch').forEach((group,i)=>{
+    const head=group.querySelector('.branch-head')
+    const cx=narrow?w*.55:w*(i===0 ? .5:i%2 ? .238:.762)
+    const cy=narrow?164+i*228:190+Math.ceil(i/2)*246
+    function place(el,x,y){
+      el.style.left=(x-el.offsetWidth/2)+'px'
+      el.style.top=(y-el.offsetHeight/2)+'px'
+    }
+    place(head,cx,cy)
+    const fork=cy+52
+    if(i===0)line(base,rootY,base,fork,5,i)
+    line(base,fork,cx,cy,3.8,i)
+    const leaves=group.querySelectorAll('li')
+    leaves.forEach((leaf,j)=>{
+      leaf.title=leaf.querySelector("span").textContent
+      const pos=(j+.5)/leaves.length
+      const x=narrow?34+(w-34)*pos:cx+(pos-.5)*Math.min(w*.46,510)
+      const y=cy-(narrow?94:104)-(1-Math.abs(2*pos-1))*33
+      place(leaf,x,y)
+      line(cx,cy,x,y,1.8,i+j*.61)
+    })
+  })
+  if(!narrow)for(const dir of [-1,1])for(let n=1;n<4;n++)line(base,rootY,base+dir*n*48,h-6*n,2,2+n)
+  tree.querySelector('.wires').innerHTML=paths
+}
+
+function skillTree(){
+  const titles=t(['Böngésző','Szerver','Fejlesztés és üzemeltetés'],['Browser','Server','Development & operations'])
+  const roles={
+    'HTML / CSS':t('Szerkezet és megjelenés','Structure and styling'),
+    JavaScript:t('Interakciók','Inter&shy;actions'),
+    React:t('Felületi kompo&shy;nensek','UI compo&shy;nents'),
+    TypeScript:t('Típus&shy;ellenőrzés','Type checking'),
+    'Node.js':t('JavaScript futtatása','JavaScript runtime'),
+    Express:t('API és útvonalak','API and routing'),
+    Python:t('Szerveroldali logika','Server logic'),
+    Git:t('Verziókezelés','Version control'),
+    Docker:t('Konténerek','Containers'),
+    Linux:t('Operációs rendszer','Operating system')
+  }
+  const groups=knowledgeMode?[
+  ['backend',titles[1],c.skills[1].items],
+  ['frontend',titles[0],c.skills[0].items],
+  ['webtools',t('Webes eszközök','Web tools'),['shadcn/ui','Zod','Axios']],
+  ['database',t('Adatkezelés','Data storage'),['MySQL','Sequelize']],
+  ['testing',t('Tesztelés','Testing'),['NUnit','Jest','Supertest']],
+  ['desktop',t('Asztali fejlesztés','Desktop apps'),['C#','WPF']],
+  ['devops',titles[2],c.skills[2].items]
+].map(([art,title,items])=>({art,title,items:items.map(item=>typeof item==='string'?{name:item}:item)}))
+:c.skills.map((s,i)=>({...s,art:['frontend','backend','devops'][i],title:titles[i]}))
+  const extra={
+    'C#':['Alkalmazásfejlesztés','Application development'],
+    WPF:['Windows-felületek','Windows interfaces'],
+    NUnit:['C# egységtesztek','C# unit tests'],
+    Jest:['JavaScript-tesztek','JavaScript tests'],
+    Supertest:['HTTP-tesztek','HTTP tests'],
+    MySQL:['Relációs adatbázis','Relational database'],
+    Sequelize:['Adatbázis-kezelés Node.js-ben','Node.js ORM'],
+    'shadcn/ui':['React-komponensek','React components'],
+    Zod:['Adatellenőrzés','Schema validation'],
+    Axios:['HTTP-kérések','HTTP requests']
+  }
+  function badge(name){
+    if(extra[name]) roles[name]=t(...extra[name])
+    const file=({'C#':'csharp','shadcn/ui':'shadcnui'})[name] || logo(name)
+    const image=`<img width="24" height="24" alt="" src="icons/${file}.svg">`
+    return knowledgeMode ? `<i class="tech-disc">${image}</i>` : image
+  }
+  return `<div class="skill-tree${knowledgeMode?" knowledge":""}">${knowledgeMode?'<div class="seed">ML</div>':""}
+    <svg class="wires" aria-hidden="true"></svg>
+    <div class="branches">${groups.map((s,i)=>`<div class="branch">
+      <div class="branch-head">${sectionArt(s.art)}
+      <h3>${s.title}</h3></div>
+      <ul>${s.items.map(({name})=>`<li><div class="tech-face">${badge(name)}<div>${name}<span>${roles[name]}</span></div></div></li>`).join('')}</ul>
+    </div>`).join('')}</div>
+  </div>`
+}
+const treeLayout = new ResizeObserver(([entry])=>{
+  const tree=entry.target
+  const box=tree.getBoundingClientRect()
+  if(!box.width)return
+  if(knowledgeMode)return drawKnowledge(tree,box)
+  const point=(el,x,y)=>{
+    const r=el.getBoundingClientRect()
+    return [r.left-box.left+r.width*x,r.top-box.top+r.height*y]
+  }
+  let paths=''
+  function link(a,b,via=[]){
+    paths+='<polyline points="'+[a,...via,b].join(' ')+'"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="3"/>'
+  }
+  tree.querySelectorAll('.branch').forEach(branch=>{
+    const head=branch.querySelector('.branch-head')
+    const fork=point(head,.5,1)
+    const leaves=branch.querySelectorAll('li')
+    leaves.forEach((leaf,i)=>{
+      if(matchMedia('(max-width: 650px)').matches){
+        const odd=leaves.length%2 && i===leaves.length-1
+        const tip=odd ? point(leaf,.5,0) : point(leaf,i%2?0:1,.5)
+        link(fork,tip,[[fork[0],tip[1]]])
+        return
+      }
+      const tip=point(leaf,.5,0)
+      link(fork,tip)
+    })
+  })
+  tree.querySelector('.wires').innerHTML=paths
+})
+let tiltController
+function enableTilt(tree){
+  tiltController?.abort()
+  tiltController=new AbortController()
+  const opts={passive:true,signal:tiltController.signal}
+  const nodes=[...tree.querySelectorAll('li,.branch-head')]
+  let frame=0
+  function reset(){
+    cancelAnimationFrame(frame)
+    nodes.forEach(node=>{
+      node.classList.remove('tilting')
+      node.style.removeProperty('--pose')
+      node.style.setProperty('--strength',0)
+    })
+  }
+  function follow(e){
+    cancelAnimationFrame(frame)
+    frame=requestAnimationFrame(()=>{
+      if(!tree.isConnected)return
+      const area=tree.getBoundingClientRect()
+      if(area.top>innerHeight || area.bottom<0)return
+      const boxes=nodes.map(node=>(node.querySelector('.tech-face img') && knowledgeMode ? node.querySelector('img') : node).getBoundingClientRect())
+      nodes.forEach((node,i)=>{
+        const r=boxes[i],head=node.classList.contains('branch-head')
+        const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
+        const d=Math.hypot(Math.max(0,Math.abs(dx)-r.width/2),Math.max(0,Math.abs(dy)-r.height/2))
+        const strength=Math.max(0,1-d/60)**2
+        const length=Math.hypot(dx,dy,head||knowledgeMode?95:70)
+        const x=dx/length,y=dy/length
+        const clamp=v=>Math.max(0,Math.min(100,v))+'%'
+        const s=node.style
+        s.setProperty('--shine-x',clamp(50+100*dx/r.width))
+        s.setProperty('--shine-y',clamp(50+100*dy/r.height))
+        s.setProperty('--strength',strength)
+        const lift=strength*(head||knowledgeMode?3:6)
+        s.setProperty('--pose',`perspective(520px) translate3d(${x*2}px,${y*2-lift}px,0) rotateX(${-y*8}deg) rotateY(${x*10}deg)`)
+        node.classList.toggle('tilting',strength>0)
+      })
+    })
+  }
+  window.addEventListener('pointermove',follow,opts)
+  tree.addEventListener('pointerdown',follow,opts)
+  document.documentElement.addEventListener('pointerleave',reset,opts)
+  window.addEventListener('blur',reset,opts)
+  window.addEventListener('pointercancel',reset,opts)
+  window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') reset()},opts)
+}
 function render(){
   root.lang = t('hu','en')
   document.title = c.name+' · '+t('Portfólió','Portfolio')
@@ -61,18 +254,15 @@ function render(){
     <i aria-hidden="true"></i>
   </nav>
   <div class="tools">
-    <button id="menu" aria-label="${t('Beállítások','Settings')}" aria-controls="prefs" aria-expanded="false">${icon('sliders')}</button>
-    <div id="prefs" hidden>
-      <button id="lang">${icon('globe')} ${t('English','Magyar')}</button>
-      <button id="theme">${icon('sun')} ${t('Témaváltás','Toggle theme')}</button>
-    </div>
+    <button id="lang" aria-label="${t('English','Magyar')}" title="${t('English','Magyar')}">${t('EN','HU')}</button>
+    <button id="theme" aria-label="${t('Témaváltás','Toggle theme')}" title="${t('Témaváltás','Toggle theme')}">${icon(root.dataset.theme==='dark'?'sun':'moon')}</button>
   </div>`
   const heading = i => `<h2><small>0${i} /</small> ${labels[i]}</h2>`
   const socials = `<div class="social"><a href="${c.socialLinks.github}">${githubIcon()} GitHub</a>
     <a href="${c.socialLinks.linkedin}">${icon('linkedin')} LinkedIn</a></div>`
   const [first,last] = c.name.split(' ')
   $('main').innerHTML = `<section id="home"><div class="wrap hero">
-    <div class="space"></div>
+    <div class="portrait"><div class="frame"><img src="${root.dataset.theme === 'dark' ? 'portrait-dark.jpg' : c.avatar}" alt="${c.name}" fetchpriority="high"></div></div>
     <div class="intro">
     <div class="location">${icon('pin')} ${t(c.location,c.en.location)}</div>
     <h1>${first} <span>${last}<b>.</b></span></h1>
@@ -84,45 +274,55 @@ function render(){
     <a href="#projects" class="scroll">${icon('down')} ${t('Görgetés','Scroll')}</a></div></section>
     <div class="wrap">
     <section id="projects">${heading(1)}${c.repos.map(project).join('')}</section>
-    <section id="skills">${heading(2)}${c.skills.map((s,i)=>`<div class="group"><h3>${en&&i===2?'DevOps & Other':s.category}</h3>
+    <section id="skills">${heading(2)}${knowledgeMode || new URLSearchParams(location.search).has("tree") ? skillTree() : c.skills.map((s,i)=>`<div class="group">${sectionArt(["frontend","backend","devops"][i])}<h3>${en&&i===2?'DevOps & Other':s.category}</h3>
     <div class="items">${s.items.map(x=>`<span><img src="icons/${logo(x.name)}.svg" alt="" width="24" height="24">${x.name}</span>`).join('')}</div></div>`).join('')}</section>
     <section id="education">${heading(3)}${c.education.map((e,i)=>{
       const [school,degree,desc]=en?c.en.education[i]:[e.institution,e.degree,e.description]
-      return `<div class="study"><small>${e.year.replace('-','–')}</small><div><h3>${degree}</h3>${school}<p>${desc}</p></div></div>`
+      return `<div class="study">${sectionArt(i===0?"cap":"book")}<small>${e.year.replace('-','–')}</small><div><h3>${degree}</h3>${school}<details><summary>${t("R\u00e9szletek","Details")}</summary><p class="project-note">${desc}</p></details></div></div>`
     }).join('')}</section>
 
-    <section id="contact">${heading(4)}<a href="mailto:${c.email}">${c.email}</a>
-    <button id="copy" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')}</button>
-    <output></output>${socials}</section></div>`
+    <section id="contact">
+    ${sectionArt('mail')}
+    ${heading(4)}
+    <span class="contact-email">${c.email}</span>
+    <div class="actions">
+      <a href="mailto:${c.email}">${icon('mail')} ${t('Írj nekem','Email me')}</a>
+      <button id="copy" aria-live="polite" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')} ${t('Másolás','Copy email')}</button>
+    </div>
+    ${socials}</section></div>`
   $('#cv').onclick=()=>window.print()
+  $('.frame img').onerror = function(){ this.onerror = null; this.src = c.avatar }
   $('#theme').onclick=()=>transition(()=>{
     root.dataset.theme=preference('theme',root.dataset.theme==='light'?'dark':'light')
+    $('.frame img').src = root.dataset.theme === 'dark' ? 'portrait-dark.jpg' : c.avatar
+    $('#theme').innerHTML=icon(root.dataset.theme==='dark'?'sun':'moon')
     draw()
   })
   $('#lang').onclick=()=>transition(()=>{
     en=!en
     preference('language',t('hu','en'))
     render()
-    $('#menu').focus({preventScroll:true})
+    $('#lang').focus({preventScroll:true})
   })
-  $('#copy').onclick=async()=>{
+  const copyButton=$('#copy')
+  const original=copyButton.innerHTML
+  const label=copyButton.getAttribute('aria-label')
+  let resetCopy
+  copyButton.onclick=async()=>{
     try {
       await navigator.clipboard.writeText(c.email)
-      $('output').textContent=t('Másolva ✓','Copied ✓')
+      clearTimeout(resetCopy)
+      const message=t('Másolva','Copied')
+      copyButton.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg> ${message}`
+      copyButton.setAttribute('aria-label',message)
+      resetCopy=setTimeout(()=>{
+        copyButton.innerHTML=original
+        copyButton.setAttribute('aria-label',label)
+      },1500)
     } catch { window.prompt(t('Másolás','Copy'),c.email) }
   }
-  const menu=$('#menu')
-  const prefs=$('#prefs')
-  const toggle=open=>{
-    prefs.hidden=!open
-    menu.setAttribute('aria-expanded',open)
-  }
-  menu.onclick=()=>toggle(prefs.hidden)
-  document.onpointerdown=e=>{if(!e.target.closest('.tools'))toggle(false)}
-  document.onfocusin=e=>{if(!e.target.closest('.tools'))toggle(false)}
-  document.onkeydown=e=>{
-    if(e.key==='Escape'&&!prefs.hidden){toggle(false);menu.focus()}
-  }
+  treeLayout.disconnect()
+  if($('.skill-tree')){ treeLayout.observe($('.skill-tree')); enableTilt($('.skill-tree')) }
   observer.disconnect()
   document.querySelectorAll('.study,article,.group,h2').forEach(el=>observer.observe(el))
   active()
@@ -148,5 +348,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
 }))
 render()
 addEventListener('scroll',active,{passive:true})
+
+
 
 

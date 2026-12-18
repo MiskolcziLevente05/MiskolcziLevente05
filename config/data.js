@@ -102,3 +102,5 @@ Object.assign(CONFIG.repos[2], {
   'The script checks saved searches against a local database so that only new listings trigger Discord alerts.']
 })
 
+CONFIG.avatar = 'portrait.jpg'
+
