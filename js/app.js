@@ -116,6 +116,14 @@ function drawKnowledge(tree,box){
   tree.querySelector('.wires').innerHTML=paths
 }
 
+// Keep the layered SVG in one image surface while scrolling on touch devices.
+function skillArt(key){
+  const art=sectionArt(key)
+  if(!matchMedia('(hover: none), (pointer: coarse)').matches)return art
+  const svg=art.slice(art.indexOf('<svg'),art.indexOf('</svg>')+6)
+    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" stroke-linejoin="round" ')
+  return '<div class="project-art flat-art" aria-hidden="true"><img alt="" width="43" height="43" src="data:image/svg+xml,'+encodeURIComponent(svg)+'"></div>'
+}
 function skillTree(){
   const titles=t(['Böngésző','Szerver','Fejlesztés és üzemeltetés'],['Browser','Server','Development & operations'])
   const roles={
@@ -161,7 +169,7 @@ function skillTree(){
   return `<div class="skill-tree${knowledgeMode?" knowledge":""}">${knowledgeMode?'<div class="seed">ML</div>':""}
     <svg class="wires" aria-hidden="true"></svg>
     <div class="branches">${groups.map((s,i)=>`<div class="branch">
-      <div class="branch-head">${sectionArt(s.art)}
+      <div class="branch-head">${skillArt(s.art)}
       <h3>${s.title}</h3></div>
       <ul>${s.items.map(({name})=>`<li><div class="tech-face">${badge(name)}<div>${name}<span>${roles[name]}</span></div></div></li>`).join('')}</ul>
     </div>`).join('')}</div>
@@ -213,6 +221,7 @@ function enableTilt(tree){
     })
   }
   function follow(e){
+    if(e.pointerType==="touch")return
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(()=>{
       if(!tree.isConnected)return
