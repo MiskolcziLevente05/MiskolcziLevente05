@@ -11,7 +11,7 @@ function preference(key,value){
     return localStorage.getItem(key)
   } catch { return value }
 }
-let en = preference('language') === 'en'
+let en = root.lang === 'en'
 root.dataset.theme = preference('theme') || 'dark'
 const t = (hu,english) => en ? english : hu
 const paths = {
@@ -255,7 +255,7 @@ function enableTilt(tree){
 }
 function render(){
   root.lang = t('hu','en')
-  document.title = c.name+' · '+t('Portfólió','Portfolio')
+  document.title = c.name+' \u2013 '+t(c.huTitle,c.title)
   const labels = t(['Kezdőlap','Projektek','Készségek','Tanulmányok','Kapcsolat'],['Home','Projects','Skills','Education','Contact'])
   const glyphs=['home','folder','code','cap','mail']
   $('header').innerHTML = `<nav id="links" aria-label="${t('Navigáció','Navigation')}">
@@ -309,8 +309,31 @@ function render(){
   })
   $('#lang').onclick=()=>transition(()=>{
     en=!en
-    preference('language',t('hu','en'))
+    const alternate=document.querySelector('link[hreflang="'+(en?'en':'hu')+'"]')
+    const destination=new URL(en?'en.html':'./',location.href)
+    if(location.protocol!=='file:'){
+      destination.search=location.search
+      destination.hash=location.hash
+      history.replaceState(null,'',destination)
+    }
+    $('link[rel="canonical"]').href=alternate.href
+    document.querySelector('meta[property="og:url"]').content=alternate.href
     render()
+    const desc=$('meta[name="description"]')
+    for(const tag of [desc,$('meta[property="og:image:alt"]')]){
+      const previous=tag.content
+      tag.content=tag.dataset.other
+      tag.dataset.other=previous
+    }
+    $('meta[property="og:title"]').content=document.title
+    $('meta[property="og:description"]').content=desc.content
+    $('meta[property="og:locale"]').content=en?'en_US':'hu_HU'
+    $('meta[property="og:image"]').content=new URL('share-'+root.lang+'.jpg',alternate.href).href
+    const schema=$('script[type="application/ld+json"]')
+    const data=JSON.parse(schema.textContent)
+    Object.assign(data,{url:alternate.href,'@id':alternate.href+'#profile',name:document.title,description:desc.content,inLanguage:root.lang})
+    data.mainEntity.jobTitle=t(c.huTitle,c.title)
+    schema.textContent=JSON.stringify(data)
     $('#lang').focus({preventScroll:true})
   })
   const copyButton=$('#copy')
