@@ -59,7 +59,7 @@ function page(lang){
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(profile).replaceAll('<','\\u003c')}</script>
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=float1">
+<link rel="stylesheet" href="css/style.css?v=float2">
 </head>
 <body>
 <script>
@@ -83,7 +83,7 @@ if (!location.hash || location.hash==='#home') {
 </div>
 </main>
 <script src="config/data.js?v=knowledge1"></script>
-<script src="js/app.js?v=seo1"></script>
+<script src="js/app.js?v=float2"></script>
 <script src="js/art.js?v=seo1"></script>
 </body></html>\n`
 }

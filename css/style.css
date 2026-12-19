@@ -538,14 +538,18 @@ h1{animation-delay:.06s!important}
 
 /* Move the artwork independently of the controls and pointer transforms. */
 @keyframes icon-float{
- from{translate:0 var(--float-low,1px)}
- to{translate:0 var(--float-high,-2px)}
+ from{translate:0 var(--float-low,2px)}
+ to{translate:0 var(--float-high,-3px)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
+ :root{--icon-motion:icon-float}
+}
+@media screen{
+ :root.float-icons{--icon-motion:icon-float}
  .location svg,.actions svg,.social svg,#links svg,#theme svg,article a svg{
-  animation:icon-float var(--float-time,2.4s) ease-in-out var(--float-delay,-.6s) infinite alternate
+  animation:var(--icon-motion,none) var(--float-time,2.4s) ease-in-out var(--float-delay,-.6s) infinite alternate!important
  }
- :is(a,button):is(:hover,:focus-visible,:active) svg{animation-play-state:paused}
+ :is(a,button):is(:hover,:focus-visible,:active) svg{animation-play-state:paused!important}
  #links a:nth-child(even),.actions button,.social a:nth-child(2),article:nth-of-type(2),#theme{
   --float-time:2.1s;--float-delay:-2.7s
  }
@@ -554,11 +558,12 @@ h1{animation-delay:.06s!important}
  }
  #links a:last-of-type{--float-delay:-3.2s}
 }
-@media screen and (prefers-reduced-motion:no-preference) and (hover:none){
+@media screen{
  main .project-art,.tech-disc{
-  --float-low:2px;--float-high:-3px;
-  animation:icon-float var(--float-time,2.6s) ease-in-out var(--float-delay,-.3s) infinite alternate
+  --float-low:4px;--float-high:-5px;
+  animation:var(--icon-motion,none) var(--float-time,2.6s) ease-in-out var(--float-delay,-.3s) infinite alternate!important
  }
+ .branch .project-art,.tech-disc{--float-low:3px;--float-high:-3px}
  .branch:nth-child(even),article:nth-of-type(even),.study:nth-of-type(even),.branch li:nth-child(even){
   --float-time:2.3s;--float-delay:-2.4s
  }

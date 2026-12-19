@@ -5,6 +5,7 @@ function githubIcon() {
 const $ = s => document.querySelector(s)
 const c = CONFIG
 const root = document.documentElement
+if(new URLSearchParams(location.search).get('float')==='1') root.classList.add('float-icons')
 function preference(key,value){
   try {
     if(value) localStorage.setItem(key,value)
