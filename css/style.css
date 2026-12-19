@@ -535,3 +535,34 @@ h1{animation-delay:.06s!important}
 .fallback a{color:var(--accent);margin-right:18px}
 .fallback #education>div{margin:28px 0}
 .fallback p{white-space:pre-line}
+
+/* Move the artwork independently of the controls and pointer transforms. */
+@keyframes icon-float{
+ from{translate:0 var(--float-low,1px)}
+ to{translate:0 var(--float-high,-2px)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .location svg,.actions svg,.social svg,#links svg,#theme svg,article a svg{
+  animation:icon-float var(--float-time,2.4s) ease-in-out var(--float-delay,-.6s) infinite alternate
+ }
+ :is(a,button):is(:hover,:focus-visible,:active) svg{animation-play-state:paused}
+ #links a:nth-child(even),.actions button,.social a:nth-child(2),article:nth-of-type(2),#theme{
+  --float-time:2.1s;--float-delay:-2.7s
+ }
+ #links a:nth-child(3n),.location,article:nth-of-type(3),#contact .actions a{
+  --float-time:2.8s;--float-delay:-1.6s
+ }
+ #links a:last-of-type{--float-delay:-3.2s}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (hover:none){
+ main .project-art,.tech-disc{
+  --float-low:2px;--float-high:-3px;
+  animation:icon-float var(--float-time,2.6s) ease-in-out var(--float-delay,-.3s) infinite alternate
+ }
+ .branch:nth-child(even),article:nth-of-type(even),.study:nth-of-type(even),.branch li:nth-child(even){
+  --float-time:2.3s;--float-delay:-2.4s
+ }
+ .branch:nth-child(3n),.branch li:nth-child(3n),article:nth-of-type(3),#contact .project-art{
+  --float-time:3s;--float-delay:-1.4s
+ }
+}

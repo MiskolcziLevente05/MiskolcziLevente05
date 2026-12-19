@@ -59,7 +59,7 @@ function page(lang){
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(profile).replaceAll('<','\\u003c')}</script>
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=seo1">
+<link rel="stylesheet" href="css/style.css?v=float1">
 </head>
 <body>
 <script>
