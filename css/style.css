@@ -240,10 +240,13 @@ h1{animation-delay:.06s!important}
   #links svg{width:21px;height:21px}
  }
 }
-@media screen and (prefers-reduced-motion:no-preference){
- .arrived #links{animation:dock-in .68s .12s cubic-bezier(.2,.8,.2,1) backwards}
- .arrived .tools{animation:enter .3s ease-out backwards}
- @keyframes dock-in{from{opacity:0;transform:translateY(90px) scale(.93)}}
+@media screen{
+ #links,.tools{animation:none!important}
+ #links a,.tools button,header svg{
+  animation:none!important;transform:none!important;translate:none!important;
+  rotate:none!important;scale:none!important;transition:color .2s,background-color .2s,border-color .2s
+ }
+ #links i{transition:none}
 }
 
 @media screen{
