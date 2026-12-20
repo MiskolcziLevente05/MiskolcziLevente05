@@ -161,7 +161,6 @@ h1{animation-delay:.06s!important}
   a svg,button svg,article h3,.items span{transition:transform .4s var(--ease),color .3s}
   .social a:hover svg,.actions :hover svg,.items span:hover{transform:translateY(-3px)}
   article a:hover svg{transform:translate(3px,-3px)}
-  #theme:hover svg{transform:rotate(65deg)}
   .actions>*:active,button:active{scale:.96}
   details::details-content{
     height:0;overflow:clip;opacity:0;
@@ -546,17 +545,7 @@ h1{animation-delay:.06s!important}
 }
 @media screen{
  :root.float-icons{--icon-motion:icon-float}
- .location svg,#links svg,#theme svg{
-  animation:var(--icon-motion,none) var(--float-time,2.4s) ease-in-out var(--float-delay,-.6s) infinite alternate!important
- }
- :is(a,button):is(:hover,:focus-visible,:active) svg{animation-play-state:paused!important}
- #links a:nth-child(even),#theme{
-  --float-time:2.1s;--float-delay:-2.7s
- }
- #links a:nth-child(3n),.location{
-  --float-time:2.8s;--float-delay:-1.6s
- }
- #links a:last-of-type{--float-delay:-3.2s}
+ .location svg{animation:var(--icon-motion,none) 2.8s ease-in-out -1.6s infinite alternate!important}
 }
 @media screen{
  main .project-art,.tech-disc{
