@@ -546,14 +546,14 @@ h1{animation-delay:.06s!important}
 }
 @media screen{
  :root.float-icons{--icon-motion:icon-float}
- .location svg,.actions svg,.social svg,#links svg,#theme svg,article a svg{
+ .location svg,#links svg,#theme svg{
   animation:var(--icon-motion,none) var(--float-time,2.4s) ease-in-out var(--float-delay,-.6s) infinite alternate!important
  }
  :is(a,button):is(:hover,:focus-visible,:active) svg{animation-play-state:paused!important}
- #links a:nth-child(even),.actions button,.social a:nth-child(2),article:nth-of-type(2),#theme{
+ #links a:nth-child(even),#theme{
   --float-time:2.1s;--float-delay:-2.7s
  }
- #links a:nth-child(3n),.location,article:nth-of-type(3),#contact .actions a{
+ #links a:nth-child(3n),.location{
   --float-time:2.8s;--float-delay:-1.6s
  }
  #links a:last-of-type{--float-delay:-3.2s}
