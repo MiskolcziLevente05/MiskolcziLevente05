@@ -72,11 +72,10 @@ function project(p,i){
     <a href="${p.url}">GitHub ${icon('arrow')}</a></div></div></article>`
 }
 function transition(change){
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    change()
-    return
-  }
-  document.startViewTransition(change)
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return change()
+  if(document.startViewTransition)return document.startViewTransition(change)
+  change()
+  $('main').animate?.([{opacity:.55},{opacity:1}],{duration:250,easing:'ease-out'})
 }
 
 const knowledgeMode=!new URLSearchParams(location.search).has('tree')
@@ -120,7 +119,6 @@ function drawKnowledge(tree,box){
 // Keep the layered SVG in one image surface while scrolling on touch devices.
 function skillArt(key){
   const art=sectionArt(key)
-  if(!matchMedia('(hover: none), (pointer: coarse)').matches)return art
   const svg=art.slice(art.indexOf('<svg'),art.indexOf('</svg>')+6)
     .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" stroke-linejoin="round" ')
   return '<div class="project-art flat-art" aria-hidden="true"><img alt="" width="43" height="43" src="data:image/svg+xml,'+encodeURIComponent(svg)+'"></div>'
@@ -222,7 +220,7 @@ function enableTilt(tree){
     })
   }
   function follow(e){
-    if(e.pointerType==="touch")return
+    if(e.isPrimary===false)return
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(()=>{
       if(!tree.isConnected)return
@@ -248,7 +246,7 @@ function enableTilt(tree){
     })
   }
   window.addEventListener('pointermove',follow,opts)
-  tree.addEventListener('pointerdown',follow,opts)
+  window.addEventListener('pointerdown',follow,opts)
   document.documentElement.addEventListener('pointerleave',reset,opts)
   window.addEventListener('blur',reset,opts)
   window.addEventListener('pointercancel',reset,opts)

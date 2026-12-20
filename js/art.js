@@ -59,6 +59,7 @@ function moveSectionIcons(x,y,still){
 }
 function release(){
  hovering=false
+ positionPortrait(0,0)
  mx=my=0
  wake()
 }
@@ -221,12 +222,18 @@ function paint(now){
  if(opening||(!reduce.matches&&now<activeUntil))draw()
  else if(!reduce.matches){clearTimeout(idleTimer);idleTimer=setTimeout(draw,32)}
 }
-addEventListener('pointermove',e=>{
- if(e.pointerType==='touch')return
+function followScene(e){
+ if(opening || e.isPrimary===false)return
  hovering=true
- mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5
+ mx=e.clientX/innerWidth-.5
+ my=e.clientY/innerHeight-.5
+ positionPortrait(mx,my)
  wake()
-})
+}
+addEventListener('pointermove',followScene,{passive:true})
+addEventListener('pointerdown',followScene,{passive:true})
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release()},{passive:true})
+addEventListener('pointercancel',release,{passive:true})
 document.documentElement.addEventListener('pointerleave',release)
 addEventListener('blur',release)
 for(const event of ['resize','scroll','pageshow'])addEventListener(event,draw,{passive:true})
@@ -241,8 +248,4 @@ else {finishIntro();draw()}
 function positionPortrait(x,y){
  $('.frame').style.transform='rotateY('+(-13+x*17)+'deg) rotateX('+(4-y*13)+'deg) rotateZ(2deg)'
 }
-addEventListener('pointermove',event=>{
- if(event.pointerType==='mouse'&&!opening)
-   positionPortrait(event.clientX/innerWidth-.5,event.clientY/innerHeight-.5)
-})
-document.documentElement.addEventListener('pointerleave',()=>positionPortrait(0,0))
+
