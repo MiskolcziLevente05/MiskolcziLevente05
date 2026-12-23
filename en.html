@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miskolczi Levente – Software Development &amp; Testing Technician</title>
-<meta name="description" data-other="Miskolczi Levente budapesti szoftverfejlesztő és -tesztelő technikus portfóliója. React-, Node.js- és Python-projektek, tanulmányok és elérhetőségek." content="Explore Miskolczi Levente’s software development portfolio from Budapest, including React, Node.js and Python projects, technical skills, education and contact details.">
+<meta name="description" data-other="Miskolczi Levente budapesti szoftverfejlesztő portfóliója. GPS-navigáció, 3D-modellek kezelése és árfigyelés TypeScript, Angular és Python használatával." content="Explore Miskolczi Levente’s software projects in TypeScript, Angular and Python, including GPS navigation, 3D asset management and price tracking.">
 <meta name="author" content="Miskolczi Levente">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://miskolczilevente05.github.io/MiskolcziLevente05/en.html">
@@ -14,24 +14,19 @@
 <meta property="og:title" content="Miskolczi Levente – Software Development &amp; Testing Technician">
 <meta property="og:type" content="profile">
 <meta property="og:locale" content="en_US">
-<meta property="og:description" content="Explore Miskolczi Levente’s software development portfolio from Budapest, including React, Node.js and Python projects, technical skills, education and contact details.">
+<meta property="og:description" content="Explore Miskolczi Levente’s software projects in TypeScript, Angular and Python, including GPS navigation, 3D asset management and price tracking.">
 <meta property="og:image" content="https://miskolczilevente05.github.io/MiskolcziLevente05/share-en.jpg">
 <meta property="og:image:alt" data-other="Miskolczi Levente fejlesztői portfóliója" content="Miskolczi Levente’s developer portfolio">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://miskolczilevente05.github.io/MiskolcziLevente05/en.html">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://miskolczilevente05.github.io/MiskolcziLevente05/en.html#profile","url":"https://miskolczilevente05.github.io/MiskolcziLevente05/en.html","name":"Miskolczi Levente – Software Development & Testing Technician","description":"Explore Miskolczi Levente’s software development portfolio from Budapest, including React, Node.js and Python projects, technical skills, education and contact details.","inLanguage":"en","mainEntity":{"@type":"Person","@id":"https://miskolczilevente05.github.io/MiskolcziLevente05/#person","name":"Miskolczi Levente","url":"https://miskolczilevente05.github.io/MiskolcziLevente05/","image":"https://miskolczilevente05.github.io/MiskolcziLevente05/portrait.jpg","jobTitle":"Software Development & Testing Technician","sameAs":["https://www.linkedin.com/in/miskolczi-levente-99b60440b/","https://github.com/MiskolcziLevente05"],"knowsAbout":["HTML / CSS","JavaScript","React","TypeScript","Node.js","Python","Express","Git","Docker","Linux","C#","WPF","NUnit","Sequelize","Jest","Supertest","shadcn/ui","Zod","Axios","MySQL"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://miskolczilevente05.github.io/MiskolcziLevente05/en.html#profile","url":"https://miskolczilevente05.github.io/MiskolcziLevente05/en.html","name":"Miskolczi Levente – Software Development & Testing Technician","description":"Explore Miskolczi Levente’s software projects in TypeScript, Angular and Python, including GPS navigation, 3D asset management and price tracking.","inLanguage":"en","mainEntity":{"@type":"Person","@id":"https://miskolczilevente05.github.io/MiskolcziLevente05/#person","name":"Miskolczi Levente","url":"https://miskolczilevente05.github.io/MiskolcziLevente05/","image":"https://miskolczilevente05.github.io/MiskolcziLevente05/portrait.jpg","jobTitle":"Software Development & Testing Technician","sameAs":["https://www.linkedin.com/in/miskolczi-levente-99b60440b/","https://github.com/MiskolcziLevente05"],"knowsAbout":["HTML / CSS","JavaScript","React","TypeScript","Node.js","Python","Express","Git","Docker","Linux","C#","WPF","NUnit","Sequelize","Jest","Supertest","shadcn/ui","Zod","Axios","MySQL"]}}</script>
+<link rel="preload" href="portrait-dark.jpg" as="image">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=motion4">
+<link rel="stylesheet" href="css/style.css?v=0aecdb3e33">
 </head>
 <body>
-<script>
-if (!location.hash || location.hash==='#home') {
-  document.documentElement.classList.add('opening')
-  setTimeout(()=>document.documentElement.classList.remove('opening'),6000)
-}
-</script>
 <header></header>
 <main>
 <div class="wrap fallback">
@@ -60,7 +55,22 @@ Python</p></div></section>
 <a href="https://github.com/MiskolcziLevente05">GitHub</a><a href="https://www.linkedin.com/in/miskolczi-levente-99b60440b/">LinkedIn</a></section>
 </div>
 </main>
-<script src="config/data.js?v=knowledge1"></script>
-<script src="js/app.js?v=motion4"></script>
-<script src="js/art.js?v=motion4"></script>
+<script>
+  history.scrollRestoration='manual'
+  if(location.hash)history.replaceState(history.state,'',location.href.split('#')[0])
+  if(new URLSearchParams(location.search).get('motion')==='off')document.documentElement.classList.add('motion-off')
+  document.documentElement.classList.add('opening','intro-locked')
+  window.scrollTo({top:0,behavior:'instant'})
+  const introElements=document.querySelectorAll('header,main')
+  introElements.forEach(el=>el.inert=true)
+  setTimeout(()=>{
+    const html=document.documentElement
+    if(!html.classList.contains('intro-locked'))return
+    html.classList.remove('opening','intro-locked')
+    introElements.forEach(el=>el.inert=false)
+  },8000)
+</script>
+<script src="config/data.js?v=5314d821ec"></script>
+<script src="js/app.js?v=037a24355a"></script>
+<script src="js/art.js?v=6ae8db0199"></script>
 </body></html>

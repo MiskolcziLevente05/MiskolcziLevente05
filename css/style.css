@@ -235,10 +235,10 @@ h1{animation-delay:.06s!important}
  header,.arrived header{position:fixed;inset:0;pointer-events:none;background:none;backdrop-filter:none;border:0;animation:none}
  header:after,.scroll,#links a:after{display:none}
  .tools{display:flex;gap:8px;top:calc(clamp(12px,2vw,28px) + env(safe-area-inset-top));right:calc(clamp(14px,3vw,48px) + env(safe-area-inset-right))}
- .tools button{width:46px;height:46px;border-radius:50%;font-weight:600;color:var(--ink)}
- .tools button:is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
+ .tools :is(button,#lang){width:46px;height:46px;border-radius:50%;font-weight:600;color:var(--ink)}
+ .tools :is(button,#lang):is(:hover,:focus-visible){color:var(--accent);border-color:var(--accent)}
  #links,.tools{position:absolute;pointer-events:auto}
- #links,.tools button{border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(22px);box-shadow:0 12px 40px #0003,inset 0 1px 0 #f6f3eb0d}
+ #links,.tools :is(button,#lang){border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(22px);box-shadow:0 12px 40px #0003,inset 0 1px 0 #f6f3eb0d}
  #links{display:flex;flex-direction:row;inset:auto auto calc(22px + env(safe-area-inset-bottom)) 50%;translate:-50% 0;gap:2px;border-radius:32px;padding:6px;white-space:nowrap}
  #links a{height:46px;padding:0 16px;font-size:14px;border-radius:25px;gap:8px}
  #links svg{width:18px;height:18px}
@@ -635,3 +635,10 @@ html.translated #links{animation:none}
 #links.resizing a{flex:none}
 #links.resizing a span{min-width:0;overflow:hidden;text-align:center;white-space:nowrap}
 #links.resizing svg{flex:none}
+
+.fallback{max-width:900px;padding:32px 0}
+.fallback h1{font-size:clamp(36px,7vw,72px);overflow-wrap:anywhere}
+.fallback article,.fallback #contact{display:block;min-height:auto;padding:20px 0;text-align:left}
+.fallback a{color:var(--accent);margin-right:18px}
+.fallback #education>div{margin:28px 0}
+.fallback p{white-space:pre-line}

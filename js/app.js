@@ -12,7 +12,7 @@ function preference(key,value){
     return localStorage.getItem(key)
   } catch { return value }
 }
-let en = preference('language') === 'en'
+let en = root.lang === 'en'
 root.dataset.theme = preference('theme') || 'dark'
 const t = (hu,english) => en ? english : hu
 const paths = {
@@ -439,9 +439,35 @@ function floatingIcons(){
   return Array.from(icons,icon=>icon.getAnimations().find(a=>a.animationName==='section-float'))
 }
 
+function updateLanguageMetadata(){
+  const url=document.querySelector('link[hreflang="'+root.lang+'"]').href
+  const description=$('meta[name="description"]')
+  const og=key=>document.querySelector('meta[property="og:'+key+'"]')
+  for(const tag of [description,og('image:alt')]){
+    const old=tag.content
+    tag.content=tag.dataset.other
+    tag.dataset.other=old
+  }
+  $('link[rel="canonical"]').href=url
+  og('url').content=url
+  og('title').content=document.title
+  og('description').content=description.content
+  og('locale').content=t('hu_HU','en_US')
+  og('image').content=new URL('share-'+root.lang+'.jpg',url).href
+  const schema=$('script[type="application/ld+json"]')
+  const profile=JSON.parse(schema.textContent)
+  Object.assign(profile,{url,'@id':url+'#profile',name:document.title,description:description.content,inLanguage:root.lang})
+  profile.mainEntity.jobTitle=t(c.huTitle,c.title)
+  schema.textContent=JSON.stringify(profile)
+}
+
+addEventListener('popstate',()=>{
+  if(location.protocol!=='file:'&&location.pathname.endsWith('/en.html')!==en)location.reload()
+})
+
 function render(){
   root.lang = t('hu','en')
-  document.title = c.name+' · '+t('Portfólió','Portfolio')
+  document.title = c.name+' – '+t(c.huTitle,c.title)
   const labels = t(['Kezdőlap','Projektek','Készségek','Tanulmányok','Kapcsolat'],['Home','Projects','Skills','Education','Contact'])
   const glyphs=['home','folder','code','cap','mail']
   $('header').innerHTML = `<nav id="links" aria-label="${t('Navigáció','Navigation')}">
@@ -449,7 +475,7 @@ function render(){
     <i aria-hidden="true"></i>
   </nav>
   <div class="tools">
-    <button id="lang" aria-label="${t('English','Magyar')}" title="${t('English','Magyar')}">${t('EN','HU')}</button>
+    <a id="lang" href="${t('en.html','./')}" hreflang="${t('en','hu')}" aria-label="${t('English','Magyar')}" title="${t('English','Magyar')}">${t('EN','HU')}</a>
     <button id="theme" aria-label="${t('Témaváltás','Toggle theme')}" title="${t('Témaváltás','Toggle theme')}">${icon(root.dataset.theme==='dark'?'sun':'moon')}</button>
   </div>`
   const heading = i => `<h2><small>0${i} /</small> ${labels[i]}</h2>`
@@ -494,7 +520,9 @@ function render(){
     $('#theme').innerHTML=icon(root.dataset.theme==='dark'?'sun':'moon')
     draw()
   })
-  $('#lang').onclick=()=>{
+  $('#lang').onclick=event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+    event.preventDefault()
     finishLanguage?.()
     const restorePosition=readingPosition()
     root.classList.add('translated')
@@ -505,8 +533,12 @@ function render(){
     // Keep each icon on its original timeline when render replaces the SVGs.
     const phases=floatingIcons().map(a=>a&&({start:a.startTime,time:a.currentTime}))
     en=!en
-    preference('language',t('hu','en'))
+    const next=new URL(event.currentTarget.href)
+    next.search=location.search
+    next.hash=location.hash
+    if(location.protocol!=='file:')history.replaceState(history.state,'',next)
     render()
+    updateLanguageMetadata()
     document.querySelectorAll('details').forEach((el,i)=>el.open=expanded[i])
     reserveTranslations()
     const tree=$('.skill-tree.knowledge')

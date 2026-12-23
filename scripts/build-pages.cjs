@@ -4,6 +4,8 @@ const path = require('node:path')
 process.chdir(path.join(__dirname, '..'))
 const c = require('node:vm').runInNewContext(fs.readFileSync('config/data.js','utf8')+'\nCONFIG')
 const base = 'https://miskolczilevente05.github.io/MiskolcziLevente05/'
+const asset = file => file+'?v='+require('node:crypto').createHash('sha256')
+  .update(fs.readFileSync(file,'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,10)
 const urls = {hu:base, en:base+'en.html'}
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const join = rows => rows.join('\n')
@@ -13,8 +15,8 @@ function page(lang){
   const job = en ? c.title : c.huTitle
   const title = c.name+' – '+job
   const describe = english => english
-    ? 'Explore Miskolczi Levente’s software development portfolio from Budapest, including React, Node.js and Python projects, technical skills, education and contact details.'
-    : 'Miskolczi Levente budapesti szoftverfejlesztő és -tesztelő technikus portfóliója. React-, Node.js- és Python-projektek, tanulmányok és elérhetőségek.'
+    ? 'Explore Miskolczi Levente’s software projects in TypeScript, Angular and Python, including GPS navigation, 3D asset management and price tracking.'
+    : 'Miskolczi Levente budapesti szoftverfejlesztő portfóliója. GPS-navigáció, 3D-modellek kezelése és árfigyelés TypeScript, Angular és Python használatával.'
   const description=describe(en)
   const labels = en ? ['Projects','Skills','Education','Contact'] : ['Projektek','Készségek','Tanulmányok','Kapcsolat']
   const profile = {
@@ -58,16 +60,11 @@ function page(lang){
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(profile).replaceAll('<','\\u003c')}</script>
+<link rel="preload" href="portrait-dark.jpg" as="image">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=motion4">
+<link rel="stylesheet" href="${asset('css/style.css')}">
 </head>
 <body>
-<script>
-if (!location.hash || location.hash==='#home') {
-  document.documentElement.classList.add('opening')
-  setTimeout(()=>document.documentElement.classList.remove('opening'),6000)
-}
-</script>
 <header></header>
 <main>
 <div class="wrap fallback">
@@ -82,14 +79,34 @@ if (!location.hash || location.hash==='#home') {
 <a href="${esc(c.socialLinks.github)}">GitHub</a><a href="${esc(c.socialLinks.linkedin)}">LinkedIn</a></section>
 </div>
 </main>
-<script src="config/data.js?v=knowledge1"></script>
-<script src="js/app.js?v=motion4"></script>
-<script src="js/art.js?v=motion4"></script>
+<script>
+  history.scrollRestoration='manual'
+  if(location.hash)history.replaceState(history.state,'',location.href.split('#')[0])
+  if(new URLSearchParams(location.search).get('motion')==='off')document.documentElement.classList.add('motion-off')
+  document.documentElement.classList.add('opening','intro-locked')
+  window.scrollTo({top:0,behavior:'instant'})
+  const introElements=document.querySelectorAll('header,main')
+  introElements.forEach(el=>el.inert=true)
+  setTimeout(()=>{
+    const html=document.documentElement
+    if(!html.classList.contains('intro-locked'))return
+    html.classList.remove('opening','intro-locked')
+    introElements.forEach(el=>el.inert=false)
+  },8000)
+</script>
+<script src="${asset('config/data.js')}"></script>
+<script src="${asset('js/app.js')}"></script>
+<script src="${asset('js/art.js')}"></script>
 </body></html>\n`
 }
 fs.writeFileSync('index.html',page('hu'))
 fs.writeFileSync('en.html',page('en'))
 fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${join(Object.values(urls).map(url=>`  <url><loc>${url}</loc></url>`))}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${join(Object.values(urls).map(url=>`  <url>
+    <loc>${url}</loc>
+    <xhtml:link rel="alternate" hreflang="hu" href="${urls.hu}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${urls.en}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${urls.hu}"/>
+  </url>`))}
 </urlset>\n`)
