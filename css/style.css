@@ -614,3 +614,10 @@ html.intro-locked,html.intro-locked body{
 
 html.motion-off{scroll-behavior:auto}
 html.motion-off *{animation:none!important;transition:none!important}
+
+#links{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#links a{-webkit-user-drag:none}
+#links.dragging,#links.dragging a{cursor:grabbing}
+#links.dragging a:not(.preview),#links.dragging a:not(.preview) svg{color:inherit;text-shadow:none}
+#links.dragging .preview{color:var(--ink)}
+#links.dragging .preview svg{color:var(--accent)}

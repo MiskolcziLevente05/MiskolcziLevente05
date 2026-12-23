@@ -456,6 +456,7 @@ function render(){
       <button id="copy" type="button" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')} ${t('Másolás','Copy email')}</button>
     </div>
     ${socials}</section></div>`
+  enableMenuDrag($('#links'))
   $('#cv').onclick=()=>window.print()
   $('.frame img').onerror = function(){ this.onerror = null; this.src = c.avatar }
   $('#theme').onclick=()=>transition(()=>{
@@ -532,6 +533,59 @@ function moveGlass(links,selected){
   ],{duration:510,easing:'cubic-bezier(.27,.65,.3,1)'})
 }
 
+function enableMenuDrag(bar){
+  const links=Array.from(bar.querySelectorAll('a'))
+  const lens=bar.querySelector('i')
+  let drag=null,ignoreClick=false
+  bar.addEventListener('dragstart',e=>e.preventDefault())
+  bar.addEventListener('click',e=>{
+    if(ignoreClick&&e.detail){
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  },true)
+  bar.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+    ignoreClick=false
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    const target=e.target.closest('a')||bar
+    target.setPointerCapture(e.pointerId)
+  })
+  bar.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    if(!drag.selected){
+      const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y)
+      if(Math.max(dx,dy)<6)return
+      if(dy>dx){drag=null;return}
+      bar.classList.add('dragging')
+      lens.getAnimations().forEach(a=>a.cancel())
+    }
+    const x=e.clientX-bar.getBoundingClientRect().left-bar.clientLeft
+    const distance=a=>Math.abs(x-a.offsetLeft-a.offsetWidth/2)
+    const selected=links.reduce((a,b)=>distance(a)<distance(b)?a:b)
+    if(drag.selected!==selected){
+      drag.selected?.classList.remove('preview')
+      drag.selected=selected
+      selected.classList.add('preview')
+    }
+    const w=selected.offsetWidth
+    lens.style.width=w+'px'
+    lens.style.left=Math.max(6,Math.min(bar.clientWidth-w-6,x-w/2))+'px'
+  })
+  function end(e){
+    if(!drag||drag.id!==e.pointerId)return
+    const selected=drag.selected
+    drag=null
+    if(!selected)return
+    bar.classList.remove('dragging')
+    selected.classList.remove('preview')
+    ignoreClick=true
+    if(e.type==='pointerup')selected.click()
+    active()
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(name,end)
+}
+
 let menuFrame=0,menuTarget=null
 function stopMenuScroll(){
   if(!menuTarget)return
@@ -576,6 +630,7 @@ function active(){
   const current=innerHeight+scrollY>=root.scrollHeight-2?'contact':
     ids.filter(id=>$('#'+id).getBoundingClientRect().top<=innerHeight*.35).pop()||'home'
   const links=$('#links')
+  if(links.classList.contains('dragging'))return
   const selected=links.querySelector('a[href="#'+(menuTarget||current)+'"]')
   if(selected.getAttribute('aria-current')!=='location'){
     links.querySelector('[aria-current]')?.removeAttribute('aria-current')
