@@ -37,7 +37,7 @@ const ids = ['home','projects','skills','education','contact']
 // Local SVGs from Simple Icons (https://simpleicons.org)
 const logos = {'HTML / CSS':'html5','Node.js':'nodedotjs'}
 const logo = name => logos[name] || name.toLowerCase()
-function sectionArt(i){
+function sectionArt(i,standalone=false){
   const shapes=[
     '<path fill-rule="evenodd" d="M60 106C52 94 24 65 24 43a36 36 0 1 1 72 0c0 22-28 51-36 63ZM60 27a16 16 0 1 0 0 32 16 16 0 1 0 0-32Z"/>',
     '<path d="M60 7 106 31 60 56 14 31Z"/><path fill="#8270ed" d="M13 38 57 62V111L13 85Z"/><path fill="#5342b7" d="M63 62 107 38V85L63 111Z"/>',
@@ -53,13 +53,16 @@ function sectionArt(i){
   shapes.cap = '<path fill="#7964dc" d="M25 51H95V83Q61 108 25 83Z"/><path d="M107 48V79" stroke="#9582eb" stroke-width="5"/><path d="M101 90 107 72 113 90Z"/><path d="M3 42 60 14 117 42 60 70Z"/><path d="M60 42 107 48" stroke="#5742aa" stroke-width="3"/><ellipse cx="60" cy="41" rx="6" ry="4"/>'
   shapes.book = '<path fill="#6451cb" d="M5 26H115V99Q86 91 60 106Q34 91 5 99Z"/><path d="M11 18Q38 14 59 29V97Q38 82 11 89Z"/><path d="M109 18Q82 14 61 29V97Q82 82 109 89Z"/><path d="M22 39Q34 38 47 44M22 53Q34 52 47 58M22 67Q34 66 43 70M82 42 72 55 82 66M91 42 101 55 91 66" fill="none" stroke="#463690" stroke-width="4" stroke-linecap="round"/>'
   shapes.devops = '<rect x="7" y="16" width="106" height="88" rx="16"/><rect x="15" y="24" width="90" height="72" rx="10" fill="#292054"/><path d="M32 44 50 60 32 76M59 76H86" stroke="#d7ccff" stroke-width="8" fill="none" stroke-linecap="round"/>'
-  return `<div class="project-art" aria-hidden="true"><svg viewBox="-4 -4 136 136">
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" stroke-linejoin="round" viewBox="-4 -4 136 136">
     <defs><linearGradient id="face${i}" x2=".7" y2="1"><stop stop-color="#f2efff"/><stop offset=".45" stop-color="#aa9aff"/><stop offset="1" stop-color="#6350dc"/></linearGradient>
     <g id="shape${i}">${shapes[i]||shapes[1]}</g></defs>
     ${[9,7,5,3,1].map(n=>`<use href="#shape${i}" transform="translate(${n*.78} ${n})" fill="#48349e" stroke="#382884" stroke-width="2"/>`).join('')}
     <use href="#shape${i}" fill="url(#face${i})" stroke="#dfd9ff" stroke-width="1.5"/>
     ${i===2?'<path d="M42 61h14V50h14V38m-9 0h9v9" transform="translate(9 15)" stroke="#342483" stroke-width="5"/>':''}
-    </svg></div>`
+    </svg>`
+  // Composite skill artwork as one image while its parent tilts or stretches.
+  const art=standalone?'<img alt="" width="43" height="43" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">':svg
+  return '<div class="project-art" aria-hidden="true">'+art+'</div>'
 }
 function project(p,i){
   return `<article>${sectionArt(i)}<div><h3>${p.name}</h3>
@@ -162,7 +165,7 @@ function skillTree(){
   return `<div class="skill-tree${knowledgeMode?" knowledge":""}">${knowledgeMode?'<div class="seed">ML</div>':""}
     <svg class="wires" aria-hidden="true"></svg>
     <div class="branches">${groups.map((s,i)=>`<div class="branch">
-      <div class="branch-head">${sectionArt(s.art)}
+      <div class="branch-head">${sectionArt(s.art,true)}
       <h3>${s.title}</h3></div>
       <ul>${s.items.map(({name})=>`<li><div class="tech-face">${badge(name)}<div>${name}<span>${roles[name]}</span></div></div></li>`).join('')}</ul>
     </div>`).join('')}</div>
@@ -214,6 +217,7 @@ function enableTilt(tree){
     })
   }
   function follow(e){
+    if(!e.isPrimary)return
     cancelAnimationFrame(frame)
     frame=requestAnimationFrame(()=>{
       if(!tree.isConnected)return

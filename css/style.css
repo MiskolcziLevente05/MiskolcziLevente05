@@ -482,7 +482,9 @@ h1{animation-delay:.06s!important}
 @media screen{
  .branch .branch-head,.branch li .tech-face{transform:var(--pose,none)}
  .branch-head.tilting,.knowledge .branch li.tilting .tech-disc{border-color:var(--accent);box-shadow:0 4px 0 var(--rim),0 0 18px #927aff55;background:radial-gradient(82px circle at var(--shine-x) var(--shine-y),var(--wash),transparent),var(--surface)}
- .branch-head .project-art{transform:translateZ(9px)}
+ #skills .branch-head .project-art{transform:none;perspective:none;display:grid;place-items:center}
+ #skills .branch-head .project-art img{display:block;width:90%;height:auto;filter:none;transform:none;transition:none}
+ #skills .branch-head{transform-style:flat}
 }
 .skill-tree:not(.knowledge) .branch li:is(:hover,:active) .tech-face{border-color:var(--accent);box-shadow:inset 0 1px 3px #ffffff55,0 5px 0 var(--rim),0 0 25px #927aff55}
 .skill-tree:not(.knowledge) .branch li:is(:hover,:active) .tech-face:before{opacity:1}
