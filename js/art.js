@@ -20,12 +20,39 @@ function rotate(x,y,z,a,b){
  const u=x*cos(a)+z*sin(a),v=z*cos(a)-x*sin(a)
  return [u,y*cos(b)-v*sin(b),v*cos(b)+y*sin(b)]
 }
-let opening=!location.hash||location.hash==='#home'
+let opening=true
+function unlockIntro(){
+ root.classList.remove('intro-locked')
+ $('header').inert=false
+ $('main').inert=false
+}
+addEventListener('pageshow',event=>{
+ if(event.persisted||root.classList.contains('intro-locked')){
+   stopMenuScroll()
+   window.scrollTo({top:0,behavior:'instant'})
+ }
+})
+function revealHome(){
+ const slides=[]
+ const distance=Math.min(240,innerWidth*.22)
+ function slide(element,x,delay,duration){
+   slides.push(element.animate([
+     {opacity:0,transform:'translateX('+x+'px)'},
+     {opacity:1,transform:'translateX(0)'}
+   ],{duration,delay,easing:'cubic-bezier(.18,.76,.22,1)',fill:'backwards'}))
+ }
+ document.querySelectorAll('#home .intro > *').forEach((el,i)=>slide(el,-distance,i*55,740))
+ slide($('#home .portrait'),distance,80,900)
+ return Promise.allSettled(slides.map(slide=>slide.finished))
+}
 function finishIntro(){
+ const reveal=opening&&!motionPaused()
  finishTime=performance.now()
  opening=false
  root.classList.remove('opening')
  root.classList.add('arrived')
+ if(reveal)revealHome().finally(unlockIntro)
+ else unlockIntro()
 }
 function beginIntro(){
  opening=true
@@ -34,36 +61,10 @@ function beginIntro(){
  root.classList.add('opening')
  draw()
 }
-let idleTimer,lastFrame=0,activeUntil=0,hovering=false
-const offsets=blocks.map(()=>({x:0,y:0,vx:0,vy:0}))
-function wake(){
- clearTimeout(idleTimer)
- activeUntil=performance.now()+950
- draw()
-}
-function moveSectionIcons(x,y,still){
- const icons=document.querySelectorAll('article .project-art,.study .project-art,.group .project-art,#contact .project-art')
- const boxes=Array.from(icons,icon=>icon.getBoundingClientRect())
- icons.forEach((icon,i)=>{
-   const r=boxes[i]
-   if(!r.width||r.bottom<0||r.top>innerHeight)return
-   const dx=r.left+r.width/2-(x+.5)*innerWidth
-   const dy=r.top+r.height/2-(y+.5)*innerHeight
-   const distance=Math.hypot(dx,dy)
-   const radius=Math.min(208,innerWidth*.32,innerHeight*.3)
-   const force=hovering&&!still?ease(clamp(1-distance/radius))*r.width*.13/Math.max(28,distance):0
-   const tx=x*Math.min(40,r.width*.28)+dx*force
-   const ty=y*Math.min(32,r.width*.22)+dy*force
-   icon.querySelector('svg').style.transform=`translate3d(${tx}px,${ty}px,0) rotateY(${-18+48*x+dx*force*.6}deg) rotateX(${10-38*y-dy*force*.6}deg) rotateZ(${5+x*8}deg)`
- })
-}
-function release(){
- hovering=false
- mx=my=0
- wake()
-}
+// Keep the local file preview animated even when Windows disables motion.
+const motionPaused=()=>location.protocol!=='file:' && reduce.matches
 let finishTime=null,introTime=0,previousFrame=null
-let start=null,raf=0,px=0,py=0,mx=0,my=0
+let start=null,raf=0
 function draw(){
  if(!raf&&!document.hidden)raf=requestAnimationFrame(paint)
 }
@@ -76,7 +77,7 @@ function paint(now){
  ctx.setTransform(dpr,0,0,dpr,0,0)
  ctx.clearRect(0,0,w,h)
  if(start===null)start=now
- const still=reduce.matches
+ const still=motionPaused()
 
  if(opening){
    // Pause on hidden tabs and limit jumps after a slow frame.
@@ -90,12 +91,7 @@ function paint(now){
  const small=w<=950
  const cx=w/2,cy=h/2
  const unit=Math.min(w/18,h/11)
- const dt=Math.min(.05,(now-lastFrame)/1000)
- lastFrame=now
- const follow=still?1:1-Math.exp(-11*dt)
- px+=(mx-px)*follow;py+=(my-py)*follow
- if(!opening)moveSectionIcons(px,py,still)
- const yaw=-.19+.34*px+.08*sin(t*.85),pitch=.26-.24*py+.045*cos(t)
+ const yaw=-.19+.08*sin(t*.85),pitch=.26+.045*cos(t)
  const light=root.dataset.theme==='light'
  const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,unit*9)
  glow.addColorStop(0,light?'#6655ff35':'#524cff48')
@@ -130,43 +126,21 @@ function paint(now){
    const baseX=(slot%cols+.5+.22*cos(q.a))/cols
    const baseY=(Math.floor(slot/cols)+.5+.2*sin(q.a))/rows
    const drift=still?0:1
-   const depthFactor=.25+.75*level
-   const homeX=baseX*w+drift*(sin(t*.38+q.a)*w*.012+px*depthFactor*Math.min(106,w*.11))+(still?px*depthFactor*32:0)
-   const homeY=72+baseY*(h-76)+drift*(cos(t*.32+q.a+scrollY*.002)*h*.018+py*depthFactor*Math.min(82,h*.11))+(still?py*depthFactor*26:0)
-   // Measure from the resting position so the spring never feeds back into the force.
-   const dx=homeX-(mx+.5)*w,dy=homeY-(my+.5)*h
-   const distance=Math.hypot(dx,dy)
-   const radius=Math.min(208,w*.32,h*.3)
-   const proximity=hovering&&!opening&&!still?ease(clamp(1-distance/radius)):0
-   const force=proximity*radius*(.21+.19*level)/Math.max(14,distance)
-   const o=offsets[k]
-   if(still||opening) o.x=o.y=o.vx=o.vy=0
-   if(still&&hovering&&!opening){
-     const push=16*ease(clamp(1-distance/radius))/Math.max(25,distance)
-     o.x=dx*push
-     o.y=dy*push
-   }
-   const steps=still?1:Math.max(1,Math.ceil(dt*120)),step=dt/steps
-   for(let j=0;!still&&j<steps;j++){
-     o.vx+=((dx*force-o.x)*245-18*o.vx)*step
-     o.vy+=((dy*force-o.y)*245-18*o.vy)*step
-     o.x+=o.vx*step
-     o.y+=o.vy*step
-   }
-   const targetX=homeX+o.x,targetY=homeY+o.y
+   const targetX=baseX*w+drift*sin(t*.38+q.a)*w*.012
+   const targetY=72+baseY*(h-76)+drift*cos(t*.32+q.a+scrollY*.002)*h*.018
    const size=unit*(.91-.16*scatter)*(1-split)+split*Math.min(w/10,h/9,79)*(.45+.53*level)
    const f=36/(36-z)
    const slide=clamp(split+sin(q.a)*split*(1-split)*.65)
    const X=(cx+x*unit*f)*(1-slide)+targetX*slide
    const Y=(cy+(y+.13*sin(t*1.6))*unit*f)*(1-slide)+targetY*slide
    const turn=scatter*(2.3+sin(q.a))+slide*(sin(q.a)*.36+(still?.45:3.2)*(1-slide))
-   const shine=opening?Math.exp(-((q.x-(t-1.86)*25)**2)/3):Math.pow(Math.max(0,cos(q.x*.34+q.y*.18-t*1.9+px*3)),12)
-   sprites.push({X,Y,z,size:size*f,turn,shine,offset:o,phase:q.a,path:symbols[(k*13+7)%symbols.length]})
+   const shine=opening?Math.exp(-((q.x-(t-1.86)*25)**2)/3):Math.pow(Math.max(0,cos(q.x*.34+q.y*.18-t*1.9)),12)
+   sprites.push({X,Y,z,size:size*f,turn,shine,phase:q.a,path:symbols[(k*13+7)%symbols.length]})
  }
  for(const item of sprites.sort((a,b)=>a.z-b.z)){
    const {X,Y,z,size,turn,shine,path,phase}=item
-   const angle=yaw-.27+.3*sin(t*1.35+phase)+turn*1.9+px*.57+item.offset.x*.011
-   const tilt=pitch+.13*sin(t+phase)+turn*.6-py*.5-item.offset.y*.011
+   const angle=yaw-.27+.3*sin(t*1.35+phase)+turn*1.9
+   const tilt=pitch+.13*sin(t+phase)+turn*.6
    const u=rotate(1,0,0,angle,tilt)
    const v=rotate(0,1,0,angle,tilt)
    const normal=rotate(0,0,1,angle,tilt)
@@ -218,31 +192,22 @@ function paint(now){
    ctx.restore()
  }
 
- if(opening||(!reduce.matches&&now<activeUntil))draw()
- else if(!reduce.matches){clearTimeout(idleTimer);idleTimer=setTimeout(draw,32)}
+ if(opening||!still)draw()
 }
-addEventListener('pointermove',e=>{
- if(e.pointerType==='touch')return
- hovering=true
- mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5
- wake()
-})
-document.documentElement.addEventListener('pointerleave',release)
-addEventListener('blur',release)
 for(const event of ['resize','scroll','pageshow'])addEventListener(event,draw,{passive:true})
 document.addEventListener('visibilitychange',()=>{previousFrame=null;if(!document.hidden){draw()}})
-reduce.onchange=()=>{if(reduce.matches)finishIntro();release()}
+reduce.onchange=()=>{if(motionPaused())finishIntro();draw()}
 addEventListener('keydown',e=>{if(opening&&e.key==='Escape'){finishIntro();draw()}})
-if(opening)beginIntro()
+if(!motionPaused())beginIntro()
 else {finishIntro();draw()}
 
-
-
 function positionPortrait(x,y){
- $('.frame').style.transform='rotateY('+(-13+x*17)+'deg) rotateX('+(4-y*13)+'deg) rotateZ(2deg)'
+ const frame=document.querySelector('.frame')
+ if(frame)frame.style.transform='rotateY('+(-13+x*17)+'deg) rotateX('+(4-y*13)+'deg) rotateZ(2deg)'
 }
 addEventListener('pointermove',event=>{
- if(event.pointerType==='mouse'&&!opening)
+ if(event.pointerType==='mouse'&&!opening&&!motionPaused())
    positionPortrait(event.clientX/innerWidth-.5,event.clientY/innerHeight-.5)
 })
 document.documentElement.addEventListener('pointerleave',()=>positionPortrait(0,0))
+addEventListener('blur',()=>positionPortrait(0,0))

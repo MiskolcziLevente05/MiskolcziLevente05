@@ -244,6 +244,171 @@ function enableTilt(tree){
   window.addEventListener('pointercancel',reset,opts)
   window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') reset()},opts)
 }
+async function copyEmail(){
+  try{
+    await navigator.clipboard.writeText(c.email)
+    return
+  }catch{
+    // Local files and embedded previews may lack clipboard access.
+    const selection=window.getSelection()
+    const previous=selection.rangeCount?selection.getRangeAt(0).cloneRange():null
+    try{
+      selection.selectAllChildren($('.contact-email'))
+      if(!document.execCommand('copy'))throw new Error('Copy unavailable')
+    }finally{
+      selection.removeAllRanges()
+      if(previous)selection.addRange(previous)
+    }
+  }
+}
+
+let languageTimer, finishLanguage
+function languageText(){
+  const nodes=[]
+  for(const area of [$('header'),$('main')]){
+    const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT)
+    while(walker.nextNode()){
+      const node=walker.currentNode
+      if(node.data.trim()&&!node.parentElement.closest('#lang, svg, [aria-hidden=true], [aria-live]')) nodes.push(node)
+    }
+  }
+  return nodes
+}
+
+// Measure both translations in the real layout, including floated artwork.
+function reserveTranslations(){
+  const pairs=[]
+  function pair(el,hu,english){
+    if(el&&hu&&english)pairs.push({el,labels:[hu,english]})
+  }
+  pair($('.intro strong'),c.huTitle,c.title)
+  pair($('.intro p'),c.bio,c.en.bio)
+  document.querySelectorAll('#projects article').forEach((el,i)=>{
+    const repo=c.repos[i]
+    pair(el.querySelector('p'),repo.description,repo.en)
+    pair(el.querySelector('.project-note'),...repo.details)
+  })
+  document.querySelectorAll('.study').forEach((el,i)=>{
+    const course=c.education[i],translated=c.en.education[i]
+    pair(el.querySelector('h3'),course.degree,translated[1])
+    pair(el.querySelector('.school'),course.institution,translated[0])
+    pair(el.querySelector('.project-note'),course.description,translated[2])
+  })
+  for(const {el} of pairs)el.style.removeProperty('min-height')
+  function measure(language){
+    for(const {el,labels} of pairs)el.textContent=labels[language]
+    return pairs.map(({el})=>parseFloat(getComputedStyle(el).height)||0)
+  }
+  const other=measure(+!en),current=measure(+en)
+  pairs.forEach(({el},i)=>el.style.minHeight=Math.max(other[i],current[i])+'px')
+}
+
+function readingPosition(){
+  const blocks=()=>document.querySelectorAll('.intro,section h2,article,.study,.branch-head,#contact .actions')
+  const y=innerHeight*.32
+  const positions=Array.from(blocks(),el=>el.getBoundingClientRect().top)
+  const index=positions.reduce((best,v,i)=>Math.abs(v-y)<Math.abs(positions[best]-y)?i:best,0)
+  const top=scrollY,atEnd=top+innerHeight>=root.scrollHeight-2
+  return ()=>{
+    const delta=blocks()[index].getBoundingClientRect().top-positions[index]
+    window.scrollTo({top:top<2?0:atEnd?root.scrollHeight:scrollY+delta,behavior:'instant'})
+    active()
+  }
+}
+
+// Keep the real words in flow. Only the absolutely positioned ink changes.
+function wordOverlay(node){
+  const wrapper=document.createElement('scramble-text')
+  const words=[]
+  for(const part of node.data.split(/(\s+)/)){
+    if(!part.trim()){wrapper.append(part);continue}
+    const word=document.createElement('scramble-word')
+    word.textContent=part
+    const ink=document.createElement('scramble-ink')
+    ink.setAttribute('aria-hidden','true')
+    word.append(ink)
+    words.push(ink)
+    wrapper.append(word)
+  }
+  node.replaceWith(wrapper)
+  return {
+    paint(value){
+      const parts=value.match(/\S+/g)||[]
+      words.forEach((ink,i)=>ink.textContent=parts[i])
+    },
+    restore(){wrapper.replaceWith(node)}
+  }
+}
+
+function languageControls(){
+  return Array.from(document.querySelectorAll('.branch-head, .actions > a, .actions > button, #links a'))
+}
+
+function resizeLanguageControls(before){
+  // Measure the translated labels before the scramble starts changing glyphs.
+  const controls=languageControls()
+  const widths=controls.map(el=>parseFloat(getComputedStyle(el).width))
+  const animations=[]
+  controls.forEach((el,i)=>{
+    const from=before[i],to=widths[i]
+    if(!from||!to)return
+    const node=el.matches('.branch-head')
+    const fixed=Math.abs(from-to)<1
+    if(fixed&&el.matches('#links a')&&!el.querySelector('span').offsetWidth)return
+    // Stretch horizontally around the center without changing the height.
+    const frame=x=>({
+      width:to+'px',minWidth:to+'px',maxWidth:to+'px',
+      scale:x+' 1',transformOrigin:'center center',
+      ...(node?{}:{whiteSpace:'nowrap'})
+    })
+    const frames=fixed
+      ? [frame(1),frame(1.055),frame(1)]
+      : [frame(from/to),frame(1)]
+    animations.push(el.animate(frames,{duration:660,easing:'ease-in-out',fill:'both'}))
+  })
+  return ()=>animations.forEach(animation=>animation.cancel())
+}
+
+function scrambleLanguage(previous,widths){
+  const releaseSizes=resizeLanguageControls(widths)
+  const groups=['ijlítf','mw','abcdeghknopqsuvxyzáéóöőúüű','rsz','IJLT','MW','ABCDEFGHKNOPQRSUVXYZÁÉÍÓÖŐÚÜŰ']
+  const changes=[]
+  languageText().forEach((node,i)=>{
+    const text=node.data
+    // Animate all skill headings together, including those outside the viewport.
+    const skillTitle=node.parentElement.matches('.branch-head h3')
+    if(!skillTitle&&text===previous[i])return
+    const box=node.parentElement.getBoundingClientRect()
+    if(!skillTitle&&(!box.width||box.bottom<0||box.top>innerHeight))return
+    const letters=text.split('').map(ch=>groups.find(group=>group.includes(ch)))
+    changes.push({node,text,letters})
+  })
+  for(const change of changes)change.overlay=wordOverlay(change.node)
+  finishLanguage=()=>{
+    clearTimeout(languageTimer)
+    for(const {overlay} of changes)overlay.restore()
+    releaseSizes()
+    const tree=$('.skill-tree.knowledge')
+    if(tree)drawKnowledge(tree,tree.getBoundingClientRect())
+    finishLanguage=null
+    active()
+  }
+  const start=performance.now()
+  function tick(){
+    const elapsed=performance.now()-start
+    if(elapsed>=680){
+      finishLanguage()
+      return
+    }
+    for(const {overlay,text,letters} of changes){
+      const fixed=Math.floor((elapsed-125)/555*letters.length)
+      overlay.paint(letters.map((pool,i)=>!pool||i<fixed?text[i]:pool[Math.floor(Math.random()*pool.length)]).join(''))
+    }
+    languageTimer=setTimeout(tick,48)
+  }
+  tick()
+}
+
 function render(){
   root.lang = t('hu','en')
   document.title = c.name+' · '+t('Portfólió','Portfolio')
@@ -278,7 +443,7 @@ function render(){
     <div class="items">${s.items.map(x=>`<span><img src="icons/${logo(x.name)}.svg" alt="" width="24" height="24">${x.name}</span>`).join('')}</div></div>`).join('')}</section>
     <section id="education">${heading(3)}${c.education.map((e,i)=>{
       const [school,degree,desc]=en?c.en.education[i]:[e.institution,e.degree,e.description]
-      return `<div class="study">${sectionArt(i===0?"cap":"book")}<small>${e.year.replace('-','–')}</small><div><h3>${degree}</h3>${school}<details><summary>${t("R\u00e9szletek","Details")}</summary><p class="project-note">${desc}</p></details></div></div>`
+      return `<div class="study">${sectionArt(i===0?"cap":"book")}<small>${e.year.replace('-','–')}</small><div><h3>${degree}</h3><div class="school">${school}</div><details><summary>${t("R\u00e9szletek","Details")}</summary><p class="project-note">${desc}</p></details></div></div>`
     }).join('')}</section>
 
     <section id="contact">
@@ -287,7 +452,7 @@ function render(){
     <span class="contact-email">${c.email}</span>
     <div class="actions">
       <a href="mailto:${c.email}">${icon('mail')} ${t('Írj nekem','Email me')}</a>
-      <button id="copy" aria-live="polite" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')} ${t('Másolás','Copy email')}</button>
+      <button id="copy" type="button" aria-label="${t('E-mail másolása','Copy email')}">${icon('copy')} ${t('Másolás','Copy email')}</button>
     </div>
     ${socials}</section></div>`
   $('#cv').onclick=()=>window.print()
@@ -298,28 +463,45 @@ function render(){
     $('#theme').innerHTML=icon(root.dataset.theme==='dark'?'sun':'moon')
     draw()
   })
-  $('#lang').onclick=()=>transition(()=>{
+  $('#lang').onclick=()=>{
+    finishLanguage?.()
+    const restorePosition=readingPosition()
+    root.classList.add('translated')
+    root.style.overflowAnchor='none'
+    const widths=languageControls().map(el=>parseFloat(getComputedStyle(el).width))
+    const previous=languageText().map(node=>node.data)
+    const expanded=Array.from(document.querySelectorAll('details'),el=>el.open)
     en=!en
     preference('language',t('hu','en'))
     render()
+    document.querySelectorAll('details').forEach((el,i)=>el.open=expanded[i])
+    reserveTranslations()
+    const tree=$('.skill-tree.knowledge')
+    if(tree)drawKnowledge(tree,tree.getBoundingClientRect())
+    restorePosition()
+    requestAnimationFrame(()=>root.style.removeProperty('overflow-anchor'))
     $('#lang').focus({preventScroll:true})
-  })
+    if(!motionPaused())scrambleLanguage(previous,widths)
+  }
   const copyButton=$('#copy')
   const original=copyButton.innerHTML
   const label=copyButton.getAttribute('aria-label')
   let resetCopy
   copyButton.onclick=async()=>{
     try {
-      await navigator.clipboard.writeText(c.email)
+      await copyEmail()
+      if(!copyButton.isConnected)return
       clearTimeout(resetCopy)
       const message=t('Másolva','Copied')
+      copyButton.setAttribute('aria-live','polite')
       copyButton.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg> ${message}`
       copyButton.setAttribute('aria-label',message)
       resetCopy=setTimeout(()=>{
+        copyButton.removeAttribute('aria-live')
         copyButton.innerHTML=original
         copyButton.setAttribute('aria-label',label)
       },1500)
-    } catch { window.prompt(t('Másolás','Copy'),c.email) }
+    } catch { if(copyButton.isConnected)window.prompt(t('Másold ki az e-mail-címet','Copy the email address'),c.email) }
   }
   treeLayout.disconnect()
   if($('.skill-tree')){ treeLayout.observe($('.skill-tree')); enableTilt($('.skill-tree')) }
@@ -328,16 +510,77 @@ function render(){
   active()
   if(typeof window.draw==='function') window.draw()
 }
+function moveGlass(links,selected){
+  const lens=links.querySelector('i')
+  const left=selected.offsetLeft,width=selected.offsetWidth
+  if(lens.style.left===left+'px'&&lens.style.width===width+'px')return
+  const ready=!!lens.style.left
+  const oldLeft=lens.offsetLeft,oldWidth=lens.offsetWidth
+  lens.getAnimations().forEach(a=>a.cancel())
+  lens.style.left=left+'px'
+  lens.style.width=width+'px'
+  if(!ready||Math.abs(left-oldLeft)<3||typeof motionPaused!=='function'||motionPaused())return
+  const from=oldLeft+oldWidth/2,to=left+width/2
+  const stretch=Math.min(48,Math.abs(to-from)*.26)
+  const frame=(center,w,y,offset)=>({left:center-w/2+'px',width:w+'px',transform:'scaleY('+y+')',offset})
+  lens.animate([
+    frame(from,oldWidth,1,0),
+    frame(from+(to-from)*.48,(oldWidth+width)/2+stretch,.88,.4),
+    frame(to,width*.96,1.04,.8),
+    frame(to,width,1,1)
+  ],{duration:510,easing:'cubic-bezier(.27,.65,.3,1)'})
+}
+
+let menuFrame=0,menuTarget=null
+function stopMenuScroll(){
+  if(!menuTarget)return
+  cancelAnimationFrame(menuFrame)
+  menuTarget=null
+  active()
+}
+document.addEventListener('click',event=>{
+  const link=event.target.closest('#links a[href^="#"]')
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return
+  const section=document.getElementById(link.hash.slice(1))
+  if(!section||motionPaused())return
+  event.preventDefault()
+  cancelAnimationFrame(menuFrame)
+  const start=scrollY
+  const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0
+  const bottom=Math.max(0,root.scrollHeight-innerHeight)
+  const end=section.id==='contact'?bottom:Math.max(0,Math.min(bottom,start+section.getBoundingClientRect().top-padding))
+  const distance=end-start
+  const duration=Math.min(490,260+Math.abs(distance)*.055)
+  const began=performance.now()
+  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+  menuTarget=section.id
+  active()
+  function step(now){
+    const t=Math.max(0,Math.min(1,(now-began)/duration))
+    const progress=t*t*(3-2*t)
+    window.scrollTo({top:start+distance*progress,behavior:'instant'})
+    if(t<1)menuFrame=requestAnimationFrame(step)
+    else stopMenuScroll()
+  }
+  menuFrame=requestAnimationFrame(step)
+})
+for(const type of ['wheel','touchstart','pointerdown','popstate','hashchange']){
+  addEventListener(type,stopMenuScroll,{passive:true})
+}
+addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Escape'].includes(e.key))stopMenuScroll()
+})
+
 function active(){
   const current=innerHeight+scrollY>=root.scrollHeight-2?'contact':
     ids.filter(id=>$('#'+id).getBoundingClientRect().top<=innerHeight*.35).pop()||'home'
   const links=$('#links')
-  const selected=links.querySelector('a[href="#'+current+'"]')
+  const selected=links.querySelector('a[href="#'+(menuTarget||current)+'"]')
   if(selected.getAttribute('aria-current')!=='location'){
     links.querySelector('[aria-current]')?.removeAttribute('aria-current')
     selected.setAttribute('aria-current','location')
   }
-  links.style.setProperty('--pos',selected.offsetLeft+selected.offsetWidth/2+'px')
+  moveGlass(links,selected)
 }
 addEventListener('resize',active)
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
@@ -347,6 +590,21 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   }
 }))
 render()
+reserveTranslations()
+function refreshTranslations(){
+  finishLanguage?.()
+  reserveTranslations()
+}
+document.fonts.ready.then(refreshTranslations)
+let measuredWidth=innerWidth
+addEventListener('resize',()=>{
+  if(innerWidth===measuredWidth)return
+  measuredWidth=innerWidth
+  refreshTranslations()
+})
+document.addEventListener('toggle',event=>{
+  if(event.target.matches('details[open]')&&!finishLanguage)reserveTranslations()
+},true)
 addEventListener('scroll',active,{passive:true})
 
 
