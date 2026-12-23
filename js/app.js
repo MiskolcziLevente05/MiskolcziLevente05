@@ -709,7 +709,7 @@ const dockViewport=window.visualViewport
 if(dockViewport){
   const mobileDock=matchMedia('(max-width:900px)')
   const header=$('header')
-  let pendingDockFrame
+  let pendingDockFrame,lastDockWidth
   function placeDock(){
     pendingDockFrame=0
     if(!mobileDock.matches)return
@@ -718,8 +718,12 @@ if(dockViewport){
     if(!width||!height)return
     header.style.setProperty('--dock-width',width+'px')
     header.style.setProperty('--dock-center',(offsetLeft+width/2-box.left)+'px')
-    header.style.setProperty('--dock-lift',Math.max(0,box.bottom-offsetTop-height)+'px')
-    active()
+    // Anchor to the top so a changing layout height cannot jump the dock.
+    header.style.setProperty('--dock-edge',Math.round(offsetTop+height-box.top)+'px')
+    if(width!==lastDockWidth){
+      lastDockWidth=width
+      active()
+    }
   }
   function queueDock(){
     if(!pendingDockFrame)pendingDockFrame=requestAnimationFrame(placeDock)
@@ -728,4 +732,5 @@ if(dockViewport){
   dockViewport.addEventListener('scroll',queueDock)
   for(const event of ['resize','pageshow','scrollend'])addEventListener(event,queueDock)
   placeDock()
+  header.classList.add('dock-ready')
 }

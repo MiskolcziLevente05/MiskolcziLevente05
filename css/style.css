@@ -283,10 +283,15 @@ h1{animation-delay:.06s!important}
   #links{
     left:var(--dock-center,50%);
     width:min(calc(var(--dock-width,100%) - 32px),355px);
-    bottom:calc(var(--dock-lift,0px) + 14px + env(safe-area-inset-bottom,0px))
+    top:0;bottom:auto;
+    --dock-gap:calc(14px + env(safe-area-inset-bottom,0px));
+    translate:-50% calc(var(--dock-edge,100vh) - 100% - var(--dock-gap))
   }
   @supports (-webkit-touch-callout:none){
-    #links{bottom:calc(var(--dock-lift,0px) + max(32px,6px + env(safe-area-inset-bottom,0px)))}
+    #links{--dock-gap:max(16px,env(safe-area-inset-bottom,0px))}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    header.dock-ready #links{transition:translate 180ms cubic-bezier(.22,.7,.25,1);will-change:translate}
   }
   #links a{flex:1;padding:0;min-width:0}
   #links a span{display:none}
