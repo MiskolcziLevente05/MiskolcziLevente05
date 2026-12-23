@@ -623,3 +623,8 @@ html.motion-off *{animation:none!important;transition:none!important}
 #links.dragging a:not(.preview),#links.dragging a:not(.preview) svg{color:inherit;text-shadow:none}
 #links.dragging .preview{color:var(--ink)}
 #links.dragging .preview svg{color:var(--accent)}
+
+html.translated #links{animation:none}
+#links.resizing a{flex:none}
+#links.resizing a span{min-width:0;overflow:hidden;text-align:center;white-space:nowrap}
+#links.resizing svg{flex:none}

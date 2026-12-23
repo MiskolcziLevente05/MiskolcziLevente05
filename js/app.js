@@ -354,12 +354,27 @@ function resizeLanguageControls(before){
   const controls=languageControls()
   const widths=controls.map(el=>parseFloat(getComputedStyle(el).width))
   const animations=[]
+  const bar=$('#links')
+  const timing={duration:660,easing:'ease-in-out',fill:'both'}
+  let frameId
+  function alignLens(){
+    if(!bar.classList.contains('dragging'))moveGlass(bar,bar.querySelector('[aria-current]'))
+    frameId=requestAnimationFrame(alignLens)
+  }
   controls.forEach((el,i)=>{
     const from=before[i],to=widths[i]
     if(!from||!to)return
     const node=el.matches('.branch-head')
     const fixed=Math.abs(from-to)<1
-    if(fixed&&el.matches('#links a')&&!el.querySelector('span').offsetWidth)return
+    if(el.matches('#links a')){
+      const label=el.querySelector('span')
+      if(!label.offsetWidth||fixed)return
+      // Animate layout width so the glass and neighbouring links move together.
+      const size=w=>({width:w+'px',minWidth:w+'px',maxWidth:w+'px'})
+      animations.push(el.animate([size(from),size(to)],timing))
+      bar.classList.add('resizing')
+      return
+    }
     // Stretch horizontally around the center without changing the height.
     const frame=x=>({
       width:to+'px',minWidth:to+'px',maxWidth:to+'px',
@@ -369,9 +384,14 @@ function resizeLanguageControls(before){
     const frames=fixed
       ? [frame(1),frame(1.055),frame(1)]
       : [frame(from/to),frame(1)]
-    animations.push(el.animate(frames,{duration:660,easing:'ease-in-out',fill:'both'}))
+    animations.push(el.animate(frames,timing))
   })
-  return ()=>animations.forEach(animation=>animation.cancel())
+  if(bar.classList.contains('resizing'))alignLens()
+  return ()=>{
+    cancelAnimationFrame(frameId)
+    bar.classList.remove('resizing')
+    animations.forEach(animation=>animation.cancel())
+  }
 }
 
 function scrambleLanguage(previous,widths){
@@ -538,7 +558,7 @@ function moveGlass(links,selected){
   lens.getAnimations().forEach(a=>a.cancel())
   lens.style.left=left+'px'
   lens.style.width=width+'px'
-  if(!ready||Math.abs(left-oldLeft)<3||typeof motionPaused!=='function'||motionPaused())return
+  if(!ready||links.classList.contains('resizing')||Math.abs(left-oldLeft)<3||typeof motionPaused!=='function'||motionPaused())return
   const from=oldLeft+oldWidth/2,to=left+width/2
   const stretch=Math.min(48,Math.abs(to-from)*.26)
   const frame=(center,w,y,offset)=>({left:center-w/2+'px',width:w+'px',transform:'scaleY('+y+')',offset})
