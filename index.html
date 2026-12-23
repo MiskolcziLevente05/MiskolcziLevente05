@@ -11,19 +11,19 @@
 <meta property="og:image" content="https://miskolczilevente05.github.io/MiskolcziLevente05/preview.png">
 <meta property="og:url" content="https://miskolczilevente05.github.io/MiskolcziLevente05/">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=intro2">
+<link rel="stylesheet" href="css/style.css?v=motion6">
 <link rel="preload" href="portrait-dark.jpg" as="image"></head>
 <body>
 <script>
   history.scrollRestoration='manual'
   if(location.hash)history.replaceState(history.state,'',location.href.split('#')[0])
-  if(location.protocol==='file:')document.documentElement.classList.add('local-preview')
+  if(new URLSearchParams(location.search).get('motion')==='off')document.documentElement.classList.add('motion-off')
   document.documentElement.classList.add('opening','intro-locked')
   window.scrollTo({top:0,behavior:'instant'})
 </script>
 <header inert></header>
 <main inert></main>
 <script src="config/data.js?v=knowledge1"></script>
-<script src="js/app.js?v=scroll2"></script>
-<script src="js/art.js?v=intro2"></script>
+<script src="js/app.js?v=motion6"></script>
+<script src="js/art.js?v=motion6"></script>
 </body></html>

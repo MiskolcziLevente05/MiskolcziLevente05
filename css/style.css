@@ -569,7 +569,7 @@ h1{animation-delay:.06s!important}
   }
 }
 @media screen and (prefers-reduced-motion:reduce){
-  html.local-preview :is(#projects,#education,#contact) .project-art svg{
+  html:not(.motion-off) :is(#projects,#education,#contact) .project-art svg{
     animation:var(--float)!important;
   }
 }
@@ -601,3 +601,6 @@ html.intro-locked,html.intro-locked body{
   overscroll-behavior:none;
   touch-action:pinch-zoom
 }
+
+html.motion-off{scroll-behavior:auto}
+html.motion-off *{animation:none!important;transition:none!important}

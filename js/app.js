@@ -5,6 +5,7 @@ function githubIcon() {
 const $ = s => document.querySelector(s)
 const c = CONFIG
 const root = document.documentElement
+const motionPaused=()=>root.classList.contains('motion-off')
 function preference(key,value){
   try {
     if(value) localStorage.setItem(key,value)
@@ -71,7 +72,7 @@ function project(p,i){
     <a href="${p.url}">GitHub ${icon('arrow')}</a></div></div></article>`
 }
 function transition(change){
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || motionPaused()) {
     change()
     return
   }

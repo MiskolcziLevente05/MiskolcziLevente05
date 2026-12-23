@@ -3,7 +3,6 @@ scene.id='scene'
 scene.setAttribute('aria-hidden','true')
 document.body.prepend(scene)
 const ctx=scene.getContext('2d')
-const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const {sin,cos,PI}=Math
 const clamp=n=>Math.max(0,Math.min(1,n))
 const ease=n=>n*n*(3-2*n)
@@ -61,8 +60,6 @@ function beginIntro(){
  root.classList.add('opening')
  draw()
 }
-// Keep the local file preview animated even when Windows disables motion.
-const motionPaused=()=>location.protocol!=='file:' && reduce.matches
 let finishTime=null,introTime=0,previousFrame=null
 let start=null,raf=0
 function draw(){
@@ -196,7 +193,6 @@ function paint(now){
 }
 for(const event of ['resize','scroll','pageshow'])addEventListener(event,draw,{passive:true})
 document.addEventListener('visibilitychange',()=>{previousFrame=null;if(!document.hidden){draw()}})
-reduce.onchange=()=>{if(motionPaused())finishIntro();draw()}
 addEventListener('keydown',e=>{if(opening&&e.key==='Escape'){finishIntro();draw()}})
 if(!motionPaused())beginIntro()
 else {finishIntro();draw()}
