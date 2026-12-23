@@ -280,18 +280,13 @@ h1{animation-delay:.06s!important}
  #contact{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
  @media(max-width:900px){
 
+  /* Let the browser move the dock with its toolbar, including during momentum scrolling. */
   #links{
-    left:var(--dock-center,50%);
-    width:min(calc(var(--dock-width,100%) - 32px),355px);
-    top:0;bottom:auto;
-    --dock-gap:calc(14px + env(safe-area-inset-bottom,0px));
-    translate:-50% calc(var(--dock-edge,100vh) - 100% - var(--dock-gap))
+    position:fixed;inset:auto 0 max(16px,env(safe-area-inset-bottom,0px)) 0;
+    width:min(calc(100% - 32px),355px);margin-inline:auto;translate:none
   }
   @supports (-webkit-touch-callout:none){
-    #links{--dock-gap:max(16px,env(safe-area-inset-bottom,0px))}
-  }
-  @media(prefers-reduced-motion:no-preference){
-    header.dock-ready #links{transition:translate 180ms cubic-bezier(.22,.7,.25,1);will-change:translate}
+    html{overscroll-behavior-y:none}
   }
   #links a{flex:1;padding:0;min-width:0}
   #links a span{display:none}

@@ -699,38 +699,3 @@ document.addEventListener('toggle',event=>{
   if(event.target.matches('details[open]')&&!finishLanguage)reserveTranslations()
 },true)
 addEventListener('scroll',active,{passive:true})
-
-
-
-
-
-// Follow the visible screen when mobile browser controls resize it or the user zooms.
-const dockViewport=window.visualViewport
-if(dockViewport){
-  const mobileDock=matchMedia('(max-width:900px)')
-  const header=$('header')
-  let pendingDockFrame,lastDockWidth
-  function placeDock(){
-    pendingDockFrame=0
-    if(!mobileDock.matches)return
-    const box=header.getBoundingClientRect()
-    const {width,height,offsetLeft,offsetTop}=dockViewport
-    if(!width||!height)return
-    header.style.setProperty('--dock-width',width+'px')
-    header.style.setProperty('--dock-center',(offsetLeft+width/2-box.left)+'px')
-    // Anchor to the top so a changing layout height cannot jump the dock.
-    header.style.setProperty('--dock-edge',Math.round(offsetTop+height-box.top)+'px')
-    if(width!==lastDockWidth){
-      lastDockWidth=width
-      active()
-    }
-  }
-  function queueDock(){
-    if(!pendingDockFrame)pendingDockFrame=requestAnimationFrame(placeDock)
-  }
-  dockViewport.addEventListener('resize',queueDock)
-  dockViewport.addEventListener('scroll',queueDock)
-  for(const event of ['resize','pageshow','scrollend'])addEventListener(event,queueDock)
-  placeDock()
-  header.classList.add('dock-ready')
-}
