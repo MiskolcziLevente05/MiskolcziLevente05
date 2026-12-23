@@ -414,6 +414,11 @@ function scrambleLanguage(previous,widths){
   tick()
 }
 
+function floatingIcons(){
+  const icons=document.querySelectorAll(':is(#projects,#education,#contact) .project-art svg')
+  return Array.from(icons,icon=>icon.getAnimations().find(a=>a.animationName==='section-float'))
+}
+
 function render(){
   root.lang = t('hu','en')
   document.title = c.name+' · '+t('Portfólió','Portfolio')
@@ -477,6 +482,8 @@ function render(){
     const widths=languageControls().map(el=>parseFloat(getComputedStyle(el).width))
     const previous=languageText().map(node=>node.data)
     const expanded=Array.from(document.querySelectorAll('details'),el=>el.open)
+    // Keep each icon on its original timeline when render replaces the SVGs.
+    const phases=floatingIcons().map(a=>a&&({start:a.startTime,time:a.currentTime}))
     en=!en
     preference('language',t('hu','en'))
     render()
@@ -484,6 +491,12 @@ function render(){
     reserveTranslations()
     const tree=$('.skill-tree.knowledge')
     if(tree)drawKnowledge(tree,tree.getBoundingClientRect())
+    floatingIcons().forEach((animation,i)=>{
+      const phase=phases[i]
+      if(!animation||!phase)return
+      if(phase.start!=null)animation.startTime=phase.start
+      else if(phase.time!=null)animation.currentTime=phase.time
+    })
     restorePosition()
     requestAnimationFrame(()=>root.style.removeProperty('overflow-anchor'))
     $('#lang').focus({preventScroll:true})
