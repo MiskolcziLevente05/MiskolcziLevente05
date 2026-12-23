@@ -70,7 +70,8 @@ function page(lang){
 <div class="wrap fallback">
 <a href="${en?'./':'en.html'}" hreflang="${en?'hu':'en'}">${en?'Magyar':'English'}</a>
 <section id="home"><h1>${esc(c.name)}</h1><strong>${esc(job)}</strong>
-<p>${esc(en?c.en.location:c.location)}</p><p>${esc(en?c.en.bio:c.bio)}</p></section>
+<p>${esc(en?c.en.location:c.location)}</p><p>${esc(en?c.en.bio:c.bio)}</p>
+<a href="Miskolczi-Levente-CV-${lang.toUpperCase()}.pdf" type="application/pdf">${en?"CV":"Önéletrajz"} (PDF)</a></section>
 <section id="projects"><h2>${labels[0]}</h2>${projects}</section>
 <section id="skills"><h2>${labels[1]}</h2><p>${esc(profile.mainEntity.knowsAbout.join(' · '))}</p></section>
 <section id="education"><h2>${labels[2]}</h2>${education}</section>

@@ -490,7 +490,7 @@ function render(){
     <strong>${t(c.huTitle,c.title)}</strong>
     <p>${t(c.bio,c.en.bio)}</p>
     <div class="actions"><a href="mailto:${c.email}">${icon('mail')} ${t('Írj nekem','Email me')}</a>
-    <button id="cv">${icon('file')} ${t('Önéletrajz','Print CV')}</button></div>
+    <a id="cv" href="Miskolczi-Levente-CV-${t('HU','EN')}.pdf" target="_blank" rel="noopener" type="application/pdf" aria-label="${t('Önéletrajz megnyitása (PDF)','Open CV (PDF)')}">${icon('file')} ${t('Önéletrajz','View CV')}</a></div>
     ${socials}</div>
     <a href="#projects" class="scroll">${icon('down')} ${t('Görgetés','Scroll')}</a></div></section>
     <div class="wrap">
@@ -512,7 +512,6 @@ function render(){
     </div>
     ${socials}</section></div>`
   enableMenuDrag($('#links'))
-  $('#cv').onclick=()=>window.print()
   $('.frame img').onerror = function(){ this.onerror = null; this.src = c.avatar }
   $('#theme').onclick=()=>transition(()=>{
     root.dataset.theme=preference('theme',root.dataset.theme==='light'?'dark':'light')
