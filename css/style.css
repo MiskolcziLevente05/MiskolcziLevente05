@@ -328,17 +328,27 @@ h1{animation-delay:.06s!important}
 }
 @media print{.portrait{display:none}}
 @media screen and (max-width:700px){
- .hero{display:flow-root;align-content:center;text-align:left;padding-top:calc(78px + env(safe-area-inset-top))}
- .portrait{float:right;width:min(33vw,180px);margin:max(15vw,65px) 1% 10px 4%;shape-outside:inset(32px 0 0);z-index:2}
+ .hero{
+   display:grid;grid-template-columns:minmax(0,1fr) min(33vw,180px);
+   gap:0 5%;align-content:center;text-align:left;padding-top:calc(78px + env(safe-area-inset-top))
+ }
+ .hero .intro{display:contents}
+ .hero .portrait{grid-area:2/2/4/3;width:100%;margin:0;align-self:center}
+ .intro .location{grid-area:1/1/2/3;margin-bottom:12px}
+ .intro h1{grid-area:2/1/3/2;align-self:end;margin:0 0 .24em;font-size:min(10.8vw,70px)}
+ .intro strong{grid-area:3/1/4/2;align-self:start;overflow-wrap:anywhere}
+ .intro p{grid-area:4/1/5/3;margin-top:24px}
+ .intro .actions{grid-area:5/1/6/3}
+ .intro .social{grid-area:6/1/7/3}
  .frame{border-radius:16px}
  .frame:before{border-radius:14px}
  .photo-crop,.frame:after{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:9px}
  .intro .location,.intro .actions,.intro .social{justify-content:flex-start}
  .intro p,.intro .actions{margin-inline:0;max-width:none}
- .intro h1{font-size:11.5vw}
+
  .intro strong{text-wrap:balance;font-size:clamp(16px,4.4vw,22px)}
  .photo-crop img{width:151.515%}
- .intro .actions{clear:both}
+
 }
 .project-art{display:none}
 @media screen{
