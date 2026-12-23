@@ -286,7 +286,7 @@ h1{animation-delay:.06s!important}
     bottom:calc(var(--dock-lift,0px) + 14px + env(safe-area-inset-bottom,0px))
   }
   @supports (-webkit-touch-callout:none){
-    #links{bottom:calc(var(--dock-lift,0px) + max(40px,14px + env(safe-area-inset-bottom,0px)))}
+    #links{bottom:calc(var(--dock-lift,0px) + max(32px,6px + env(safe-area-inset-bottom,0px)))}
   }
   #links a{flex:1;padding:0;min-width:0}
   #links a span{display:none}
