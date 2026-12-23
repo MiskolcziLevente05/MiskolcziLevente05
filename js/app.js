@@ -703,3 +703,29 @@ addEventListener('scroll',active,{passive:true})
 
 
 
+
+// Follow the visible screen when mobile browser controls resize it or the user zooms.
+const dockViewport=window.visualViewport
+if(dockViewport){
+  const mobileDock=matchMedia('(max-width:900px)')
+  const header=$('header')
+  let pendingDockFrame
+  function placeDock(){
+    pendingDockFrame=0
+    if(!mobileDock.matches)return
+    const box=header.getBoundingClientRect()
+    const {width,height,offsetLeft,offsetTop}=dockViewport
+    if(!width||!height)return
+    header.style.setProperty('--dock-width',width+'px')
+    header.style.setProperty('--dock-center',(offsetLeft+width/2-box.left)+'px')
+    header.style.setProperty('--dock-lift',Math.max(0,box.bottom-offsetTop-height)+'px')
+    active()
+  }
+  function queueDock(){
+    if(!pendingDockFrame)pendingDockFrame=requestAnimationFrame(placeDock)
+  }
+  dockViewport.addEventListener('resize',queueDock)
+  dockViewport.addEventListener('scroll',queueDock)
+  for(const event of ['resize','pageshow','scrollend'])addEventListener(event,queueDock)
+  placeDock()
+}

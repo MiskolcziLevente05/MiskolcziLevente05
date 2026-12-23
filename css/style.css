@@ -280,7 +280,14 @@ h1{animation-delay:.06s!important}
  #contact{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
  @media(max-width:900px){
 
-  #links{bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100vw - 32px),355px);left:50%}
+  #links{
+    left:var(--dock-center,50%);
+    width:min(calc(var(--dock-width,100%) - 32px),355px);
+    bottom:calc(var(--dock-lift,0px) + 14px + env(safe-area-inset-bottom,0px))
+  }
+  @supports (-webkit-touch-callout:none){
+    #links{bottom:calc(var(--dock-lift,0px) + max(40px,14px + env(safe-area-inset-bottom,0px)))}
+  }
   #links a{flex:1;padding:0;min-width:0}
   #links a span{display:none}
   #links svg{width:21px;height:21px}
